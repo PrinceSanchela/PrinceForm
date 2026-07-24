@@ -858,6 +858,7 @@ async function loadResponses(formId) {
         
         renderResponsesTable();
         renderAnalyticsCharts();
+        loadOwnerMessagesAndReports(formId);
     } catch (err) {
         console.error("Error loading responses:", err);
         if (tbody) {
@@ -871,6 +872,166 @@ async function loadResponses(formId) {
             exportBtn.disabled = false;
         }
     }
+}
+
+async function loadOwnerMessagesAndReports(formId) {
+    let container = document.getElementById("owner-messages-inbox-container");
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div style="text-align:center; padding: 36px; color: var(--text-color-secondary); font-size: 0.88rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
+            <span class="btn-spinner spinner-dark" style="width: 24px; height: 24px; border-width: 2.5px;"></span>
+            <span>Syncing owner inbox & reports...</span>
+        </div>
+    `;
+    
+    try {
+        const [msgRes, reportRes] = await Promise.all([
+            fetch(`/api/forms/${formId}/messages`),
+            fetch(`/api/forms/${formId}/reports`)
+        ]);
+        
+        const messages = msgRes.ok ? await msgRes.json() : [];
+        const reports = reportRes.ok ? await reportRes.json() : [];
+        
+        const avatarColors = ["#1a73e8", "#34a853", "#fbbc04", "#ea4335", "#9333ea", "#06b6d4"];
+        
+        let html = `
+            <div style="display: flex; flex-direction: column; gap: 24px; font-family: 'Outfit', 'Inter', sans-serif;">
+                
+                <!-- Section 1: Contact Messages -->
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(26, 115, 232, 0.12); color: #1a73e8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 700;">
+                                ✉️
+                            </div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--text-color);">Owner Contact Inbox</h4>
+                                <div style="font-size: 0.78rem; color: var(--text-color-secondary);">Direct messages sent by respondents</div>
+                            </div>
+                            <span style="background: rgba(26, 115, 232, 0.1); color: #1a73e8; font-size: 0.76rem; font-weight: 700; padding: 2px 10px; border-radius: 12px;">${messages.length} ${messages.length === 1 ? 'Message' : 'Messages'}</span>
+                        </div>
+                        
+                        <button type="button" onclick="loadOwnerMessagesAndReports('${formId}')" style="background: var(--card-bg, #ffffff); border: 1px solid var(--border-color); border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; color: var(--text-color); cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); transition: all 0.2s;" onmouseover="this.style.borderColor='#1a73e8'" onmouseout="this.style.borderColor='var(--border-color)'" title="Refresh Inbox">
+                            <span>🔄</span> <span>Refresh</span>
+                        </button>
+                    </div>
+        `;
+        
+        if (messages.length === 0) {
+            html += `
+                <div style="padding: 32px 20px; text-align: center; color: var(--text-color-secondary); font-size: 0.88rem; background: var(--bg-color-secondary, #f8fafc); border: 1px dashed var(--border-color); border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                    <div style="font-size: 1.8rem; opacity: 0.6;">📥</div>
+                    <div style="font-weight: 600; color: var(--text-color);">Inbox is empty</div>
+                    <div style="font-size: 0.8rem; color: var(--text-color-muted);">Messages sent by users via "Contact form owner" will appear here.</div>
+                </div>
+            `;
+        } else {
+            html += `<div style="display: flex; flex-direction: column; gap: 12px; max-height: 340px; overflow-y: auto; padding-right: 4px;">`;
+            messages.forEach((m, idx) => {
+                const color = avatarColors[idx % avatarColors.length];
+                const initial = (m.senderEmail || "U").charAt(0).toUpperCase();
+                const dateStr = m.createdAt ? new Date(m.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : "Recently";
+                
+                html += `
+                    <div style="background: var(--card-bg, #ffffff); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.06)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 14px rgba(0,0,0,0.03)';">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: ${color}; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                                    ${escapeHTML(initial)}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-color);">${escapeHTML(m.senderEmail)}</div>
+                                    <div style="font-size: 0.76rem; color: var(--text-color-muted);">${escapeHTML(dateStr)}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <a href="mailto:${escapeHTML(m.senderEmail)}?subject=Re:%20Regarding%20Form%20Inquiry" style="background: rgba(26, 115, 232, 0.08); border: 1px solid rgba(26, 115, 232, 0.2); border-radius: 14px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; color: #1a73e8; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: background 0.2s;" onmouseover="this.style.background='rgba(26, 115, 232, 0.16)'" onmouseout="this.style.background='rgba(26, 115, 232, 0.08)'">
+                                    <span>✉️</span> <span>Reply</span>
+                                </a>
+                                <button type="button" onclick="deleteOwnerMessage('${formId}', '${m.id}')" style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 14px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; color: #ef4444; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.16)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.08)'" title="Delete Message">
+                                    <span>🗑️</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--text-color-secondary); line-height: 1.55; word-break: break-word; background: var(--bg-color-secondary, #f8fafc); padding: 12px 14px; border-radius: 12px; border-left: 3px solid #1a73e8;">
+                            ${escapeHTML(m.message)}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+        
+        // Section 2: Violation Reports
+        html += `
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(239, 68, 68, 0.12); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 700;">
+                                🚩
+                            </div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--text-color);">Form Violation & Safety Reports</h4>
+                                <div style="font-size: 0.78rem; color: var(--text-color-secondary);">Flagged safety reviews and user reports</div>
+                            </div>
+                            <span style="background: rgba(239, 68, 68, 0.1); color: #ef4444; font-size: 0.76rem; font-weight: 700; padding: 2px 10px; border-radius: 12px;">${reports.length} ${reports.length === 1 ? 'Report' : 'Reports'}</span>
+                        </div>
+                    </div>
+        `;
+        
+        if (reports.length === 0) {
+            html += `
+                <div style="padding: 28px 20px; text-align: center; color: var(--text-color-secondary); font-size: 0.88rem; background: var(--bg-color-secondary, #f8fafc); border: 1px dashed var(--border-color); border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                    <div style="font-size: 1.6rem; opacity: 0.7;">🛡️</div>
+                    <div style="font-weight: 600; color: #10b981;">Clean Record — No Reports Flagged</div>
+                    <div style="font-size: 0.8rem; color: var(--text-color-muted);">No policy violations or abuse reports have been filed against this form.</div>
+                </div>
+            `;
+        } else {
+            html += `<div style="display: flex; flex-direction: column; gap: 12px; max-height: 280px; overflow-y: auto; padding-right: 4px;">`;
+            reports.forEach(r => {
+                const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : "Recently";
+                
+                html += `
+                    <div style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                            <span style="background: #ef4444; color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; letter-spacing: 0.4px;">FLAGGED: ${escapeHTML(r.reason.toUpperCase())}</span>
+                            <span style="color: var(--text-color-muted); font-size: 0.76rem;">${escapeHTML(dateStr)}</span>
+                        </div>
+                        <div style="font-size: 0.88rem; color: var(--text-color); line-height: 1.5; background: #ffffff; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.15);">
+                            ${escapeHTML(r.details || 'No additional details provided.')}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+        
+        html += `
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+    } catch(err) {
+        console.error(err);
+        container.innerHTML = `<div style="color: #ef4444; font-size: 0.85rem; padding: 16px; text-align: center;">Failed to load inbox data.</div>`;
+    }
+}
+
+async function deleteOwnerMessage(formId, messageId) {
+    try {
+        const res = await fetch(`/api/forms/${formId}/messages/${messageId}`, { method: "DELETE" });
+        if (res.ok) {
+            showToast("Message deleted from inbox ✓", "info");
+            loadOwnerMessagesAndReports(formId);
+        }
+    } catch(e) {}
 }
 
 // =========================================================================

@@ -1845,40 +1845,41 @@ function openContactOwnerModal() {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "contact-owner-modal";
-        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease;";
+        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);";
         document.body.appendChild(modal);
     }
 
     const senderEmail = verifiedAccountUser && verifiedAccountUser.email ? verifiedAccountUser.email : "";
 
     modal.innerHTML = `
-        <div style="background: var(--bg-color-primary, #ffffff); border: 1px solid var(--border-color); border-radius: 20px; max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 18px; font-family: 'Outfit', sans-serif;">
+        <div style="background: #ffffff; border-radius: 24px; max-width: 480px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 18px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(26,115,232,0.1); color: #1a73e8; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">✉️</div>
-                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text-color);">Contact Form Owner</h3>
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #e8f0fe; color: #1a73e8; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; flex-shrink: 0;">✉️</div>
+                    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 600; color: #202124;">Contact Form Owner</h3>
                 </div>
-                <button type="button" onclick="closeFooterModal('contact-owner-modal')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-color-secondary); cursor: pointer;">&times;</button>
+                <button type="button" onclick="closeFooterModal('contact-owner-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
 
-            <div style="background: rgba(26,115,232,0.04); border: 1px solid rgba(26,115,232,0.2); border-radius: 10px; padding: 12px 14px; font-size: 0.82rem; color: var(--text-color-secondary);">
-                Your message will be sent directly to the creator of this form.
+            <div style="background: #e8f0fe; border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; color: #1a73e8; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                <span>Your message will be delivered directly to the creator's dashboard inbox.</span>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
                 <div>
-                    <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-color); margin-bottom: 4px; display: block;">Your Email Address</label>
-                    <input type="email" id="contact-owner-email" class="input-text" value="${escapeHTML(senderEmail)}" placeholder="name@example.com" style="width: 100%; border-radius: 8px;">
+                    <label style="font-size: 0.84rem; font-weight: 600; color: #202124; margin-bottom: 6px; display: block;">Your Verified Email Address</label>
+                    <input type="email" id="contact-owner-email" class="input-text" value="${escapeHTML(senderEmail)}" placeholder="name@example.com" style="width: 100%; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; outline: none; font-family: inherit; box-sizing: border-box; background: #ffffff;">
                 </div>
                 <div>
-                    <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-color); margin-bottom: 4px; display: block;">Message</label>
-                    <textarea id="contact-owner-message" class="input-text" rows="4" placeholder="Write your question or request here..." style="width: 100%; border-radius: 8px; font-family: inherit;"></textarea>
+                    <label style="font-size: 0.84rem; font-weight: 600; color: #202124; margin-bottom: 6px; display: block;">Message</label>
+                    <textarea id="contact-owner-message" class="input-text" rows="4" placeholder="Write your inquiry or feedback here..." style="width: 100%; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; outline: none; font-family: inherit; box-sizing: border-box; resize: vertical; background: #ffffff;"></textarea>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
-                <button type="button" onclick="closeFooterModal('contact-owner-modal')" class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: 8px;">Cancel</button>
-                <button type="button" onclick="sendContactOwnerMessage()" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 20px; border-radius: 8px; background: #1a73e8; color: #fff;">Send Message 📤</button>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
+                <button type="button" onclick="closeFooterModal('contact-owner-modal')" style="border: 1px solid #dadce0; background: #ffffff; color: #3c4043; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='#ffffff'">Cancel</button>
+                <button type="button" onclick="sendContactOwnerMessage()" style="background: #1a73e8; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,0.3); transition: background 0.2s;" onmouseover="this.style.background='#1557b0'" onmouseout="this.style.background='#1a73e8'">Send Message 📤</button>
             </div>
         </div>
     `;
@@ -1890,29 +1891,29 @@ function openTermsModal() {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "terms-modal";
-        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease;";
+        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);";
         document.body.appendChild(modal);
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg-color-primary, #ffffff); border: 1px solid var(--border-color); border-radius: 20px; max-width: 560px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 16px; font-family: 'Outfit', sans-serif; max-height: 85vh; overflow-y: auto;">
+        <div style="background: #ffffff; border-radius: 24px; max-width: 540px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 16px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; max-height: 85vh; overflow-y: auto; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-color);">Terms of Service</h3>
-                <button type="button" onclick="closeFooterModal('terms-modal')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-color-secondary); cursor: pointer;">&times;</button>
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #202124;">Terms of Service</h3>
+                <button type="button" onclick="closeFooterModal('terms-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
 
-            <div style="font-size: 0.86rem; color: var(--text-color-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 12px;">
-                <p>Welcome to <strong>PrinceForm</strong>. By using or submitting responses to forms hosted on this platform, you agree to the following terms:</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">1. Content Ownership & Responsibility</h4>
-                <p>Forms and questions are created independently by form owners. PrinceForm does not endorse or take responsibility for content provided by individual form creators.</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">2. Response Collection & Privacy</h4>
-                <p>Responses are stored securely in encrypted cloud storage. If email collection is enabled, your verified Google Email address is attached to your submission for identity verification.</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">3. Prohibited Conduct</h4>
-                <p>Forms may not be used to collect passwords, payment card numbers, or illegal material. Malicious submissions or automated bot attacks are strictly prohibited.</p>
+            <div style="font-size: 0.86rem; color: #3c4043; line-height: 1.6; display: flex; flex-direction: column; gap: 12px;">
+                <p>Welcome to <strong>PrinceForm</strong>. By accessing or submitting responses to forms hosted on this platform, you agree to the following terms:</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">1. Content Ownership & Responsibility</h4>
+                <p>Forms and questions are authored independently by form owners. PrinceForm does not endorse or accept liability for third-party questionnaires.</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">2. Response Collection & Privacy</h4>
+                <p>Submissions are stored securely in database clusters. If verified email collection is enabled, your authenticated Google Account identity is verified for 100% human submission validity.</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">3. Prohibited Conduct</h4>
+                <p>Forms may not be used for phishing passwords, collecting sensitive credit card credentials, or hosting malicious attachments.</p>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                <button type="button" onclick="closeFooterModal('terms-modal')" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 22px; border-radius: 8px; background: #1a73e8; color: #fff;">Close</button>
+            <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+                <button type="button" onclick="closeFooterModal('terms-modal')" style="background: #1a73e8; color: #ffffff; border: none; border-radius: 24px; padding: 8px 24px; font-size: 0.88rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,0.3);">Close</button>
             </div>
         </div>
     `;
@@ -1924,29 +1925,29 @@ function openPrivacyModal() {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "privacy-modal";
-        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease;";
+        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);";
         document.body.appendChild(modal);
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg-color-primary, #ffffff); border: 1px solid var(--border-color); border-radius: 20px; max-width: 560px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 16px; font-family: 'Outfit', sans-serif; max-height: 85vh; overflow-y: auto;">
+        <div style="background: #ffffff; border-radius: 24px; max-width: 540px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 16px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; max-height: 85vh; overflow-y: auto; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-color);">Privacy Policy</h3>
-                <button type="button" onclick="closeFooterModal('privacy-modal')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-color-secondary); cursor: pointer;">&times;</button>
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #202124;">Privacy Policy</h3>
+                <button type="button" onclick="closeFooterModal('privacy-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
 
-            <div style="font-size: 0.86rem; color: var(--text-color-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 12px;">
-                <p>PrinceForm prioritizes security and data confidentiality. This policy explains how information is handled:</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">1. Verified Google Identity Sync</h4>
-                <p>When verified account collection is enabled, your email identity is authenticated via Google Identity Services to ensure 100% human responses.</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">2. Encrypted Attachment Vault</h4>
-                <p>All file uploads are stored in isolated cloud vaults with automated virus and executable script inspection.</p>
-                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; color: var(--text-color);">3. Zero Third-Party Monetization</h4>
-                <p>Form submission data is never sold, shared, or analyzed for advertising purposes.</p>
+            <div style="font-size: 0.86rem; color: #3c4043; line-height: 1.6; display: flex; flex-direction: column; gap: 12px;">
+                <p>PrinceForm prioritizes security and data confidentiality. This policy outlines how user information is handled:</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">1. Verified Google Identity Sync</h4>
+                <p>When verified account collection is enabled, your email identity is authenticated via official Google Identity Services to ensure authentic human submissions.</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">2. Encrypted Attachment Vault</h4>
+                <p>Uploaded files are stored in isolated cloud vaults with automated executable file inspection.</p>
+                <h4 style="margin: 4px 0 2px 0; font-size: 0.92rem; font-weight: 700; color: #202124;">3. Zero Third-Party Data Monetization</h4>
+                <p>Your responses are strictly stored for the form creator and are never traded to advertising networks.</p>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                <button type="button" onclick="closeFooterModal('privacy-modal')" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 22px; border-radius: 8px; background: #1a73e8; color: #fff;">Close</button>
+            <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+                <button type="button" onclick="closeFooterModal('privacy-modal')" style="background: #1a73e8; color: #ffffff; border: none; border-radius: 24px; padding: 8px 24px; font-size: 0.88rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,0.3);">Close</button>
             </div>
         </div>
     `;
@@ -1958,44 +1959,44 @@ function openReportFormModal() {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "report-form-modal";
-        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease;";
+        modal.style.cssText = "position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);";
         document.body.appendChild(modal);
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg-color-primary, #ffffff); border: 1px solid var(--border-color); border-radius: 20px; max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 18px; font-family: 'Outfit', sans-serif;">
+        <div style="background: #ffffff; border-radius: 24px; max-width: 480px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 18px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(239,68,68,0.1); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">⚠️</div>
-                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text-color);">Report Form</h3>
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #fce8e6; color: #d93025; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; flex-shrink: 0;">⚠️</div>
+                    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 600; color: #202124;">Report Form Violation</h3>
                 </div>
-                <button type="button" onclick="closeFooterModal('report-form-modal')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-color-secondary); cursor: pointer;">&times;</button>
+                <button type="button" onclick="closeFooterModal('report-form-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
 
-            <div style="font-size: 0.84rem; color: var(--text-color-secondary);">
-                If you believe this form violates terms or contains harmful content, please submit a report below:
+            <div style="background: #fce8e6; border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; color: #c5221f; font-weight: 500;">
+                If you believe this form violates terms or contains harmful phishing content, submit a report for safety review:
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
                 <div>
-                    <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-color); margin-bottom: 4px; display: block;">Reason for Report</label>
-                    <select id="report-reason-select" class="input-text" style="width: 100%; border-radius: 8px;">
+                    <label style="font-size: 0.84rem; font-weight: 600; color: #202124; margin-bottom: 6px; display: block;">Reason for Report</label>
+                    <select id="report-reason-select" style="width: 100%; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; outline: none; font-family: inherit; background: #ffffff; color: #202124;">
                         <option value="phishing">Spam, Phishing, or Scam</option>
                         <option value="passwords">Asking for Passwords or Private Keys</option>
                         <option value="malware">Malicious Attachment / Link</option>
                         <option value="harassment">Harassment or Hate Speech</option>
-                        <option value="other">Other Violation</option>
+                        <option value="other">Other Policy Violation</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-color); margin-bottom: 4px; display: block;">Additional Details</label>
-                    <textarea id="report-details-text" class="input-text" rows="3" placeholder="Provide any details to help our review..." style="width: 100%; border-radius: 8px; font-family: inherit;"></textarea>
+                    <label style="font-size: 0.84rem; font-weight: 600; color: #202124; margin-bottom: 6px; display: block;">Additional Details</label>
+                    <textarea id="report-details-text" class="input-text" rows="3" placeholder="Provide details to assist our review..." style="width: 100%; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; outline: none; font-family: inherit; box-sizing: border-box; resize: vertical; background: #ffffff;"></textarea>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
-                <button type="button" onclick="closeFooterModal('report-form-modal')" class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 16px; border-radius: 8px;">Cancel</button>
-                <button type="button" onclick="submitFormViolationReport()" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 20px; border-radius: 8px; background: #ef4444; color: #fff;">Submit Report 🚩</button>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
+                <button type="button" onclick="closeFooterModal('report-form-modal')" style="border: 1px solid #dadce0; background: #ffffff; color: #3c4043; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='#ffffff'">Cancel</button>
+                <button type="button" onclick="submitFormViolationReport()" style="background: #d93025; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(217,48,37,0.3); transition: background 0.2s;" onmouseover="this.style.background='#b31412'" onmouseout="this.style.background='#d93025'">Submit Report 🚩</button>
             </div>
         </div>
     `;
@@ -2007,17 +2008,73 @@ function closeFooterModal(modalId) {
     if (modal) modal.style.display = "none";
 }
 
-function sendContactOwnerMessage() {
-    const msg = document.getElementById("contact-owner-message").value;
-    if (!msg || !msg.trim()) {
+async function sendContactOwnerMessage() {
+    const emailEl = document.getElementById("contact-owner-email");
+    const msgEl = document.getElementById("contact-owner-message");
+    const formIdEl = document.getElementById("form-id-hidden");
+    
+    const senderEmail = emailEl ? emailEl.value.trim() : "";
+    const msg = msgEl ? msgEl.value.trim() : "";
+    let formId = formIdEl ? formIdEl.value : "";
+    if (!formId) {
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (parts.length >= 2) formId = parts[1];
+    }
+    
+    if (!senderEmail || !senderEmail.includes("@")) {
+        showToast("Please enter a valid email address.", "warning");
+        return;
+    }
+    if (!msg) {
         showToast("Please enter a message for the form owner.", "warning");
         return;
     }
-    closeFooterModal('contact-owner-modal');
-    showToast("Message sent to form owner! ✉️", "success");
+    
+    try {
+        const res = await fetch(`/api/forms/${formId}/contact-owner`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ senderEmail, message: msg })
+        });
+        if (res.ok) {
+            closeFooterModal('contact-owner-modal');
+            showToast("Message sent to form owner! ✉️", "success");
+            if (msgEl) msgEl.value = "";
+        } else {
+            showToast("Failed to send message to form owner.", "error");
+        }
+    } catch(err) {
+        showToast("Error connecting to server.", "error");
+    }
 }
 
-function submitFormViolationReport() {
-    closeFooterModal('report-form-modal');
-    showToast("Form report submitted for review. Thank you! 🚩", "success");
+async function submitFormViolationReport() {
+    const reasonEl = document.getElementById("report-reason-select");
+    const detailsEl = document.getElementById("report-details-text");
+    const formIdEl = document.getElementById("form-id-hidden");
+    
+    const reason = reasonEl ? reasonEl.value : "other";
+    const details = detailsEl ? detailsEl.value.trim() : "";
+    let formId = formIdEl ? formIdEl.value : "";
+    if (!formId) {
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (parts.length >= 2) formId = parts[1];
+    }
+    
+    try {
+        const res = await fetch(`/api/forms/${formId}/report`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason, details })
+        });
+        if (res.ok) {
+            closeFooterModal('report-form-modal');
+            showToast("Form report submitted for review. Thank you! 🚩", "success");
+            if (detailsEl) detailsEl.value = "";
+        } else {
+            showToast("Failed to submit form report.", "error");
+        }
+    } catch(err) {
+        showToast("Error connecting to server.", "error");
+    }
 }

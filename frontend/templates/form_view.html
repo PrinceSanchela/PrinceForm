@@ -35,6 +35,7 @@
 <body class="branded-body">
 
     <div class="form-wrapper {{ 'has-banner' if form.branding.bannerUrl else '' }}" id="form-view-container" data-card-style="{{ form.branding.cardStyle }}">
+        <input type="hidden" id="form-id-hidden" value="{{ form.id }}">
         
         <!-- Render custom header banner image if exists -->
         {% if form.branding.bannerUrl %}
@@ -45,7 +46,6 @@
         <!-- Form Content -->
         <form id="responder-form-element">
             <!-- Hidden context parameters -->
-            <input type="hidden" id="form-id-hidden" value="{{ form.id }}">
             <input type="hidden" id="form-confirmation-hidden" value="{{ form.confirmationMessage or 'Your response has been recorded.' }}">
             <input type="hidden" id="form-submit-another-hidden" value="{{ 'true' if form.showSubmitAnother != False else 'false' }}">
             <input type="hidden" id="form-success-icon-hidden" value="{{ form.successIcon or 'checkmark' }}">
