@@ -8,6 +8,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any
+from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 import secrets
 import re
@@ -1491,6 +1492,106 @@ async def get_responses(form_id: str, request: Request):
         doc["id"] = doc["_id"]
         responses.append(ResponseModel(**doc))
     return responses
+
+# =========================================================================
+# FORM MESSAGES & VIOLATION REPORTS API
+# =========================================================================
+
+class ContactOwnerPayload(BaseModel):
+    senderEmail: str
+    message: str
+
+class ReportFormPayload(BaseModel):
+    reason: str
+    details: Optional[str] = ""
+
+@app.post("/api/forms/{form_id}/contact-owner")
+async def contact_form_owner(form_id: str, payload: ContactOwnerPayload):
+    """Store contact message sent by user/responder to form owner."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+        
+    form_exists = await db.db["forms"].find_one({"_id": form_id})
+    if not form_exists:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    msg_doc = {
+        "_id": generate_short_id(),
+        "formId": form_id,
+        "senderEmail": payload.senderEmail.strip(),
+        "message": payload.message.strip(),
+        "createdAt": datetime.now(timezone.utc).replace(tzinfo=None),
+        "read": False
+    }
+    await db.db["form_messages"].insert_one(msg_doc)
+    return {"message": "Message sent successfully to form owner"}
+
+@app.post("/api/forms/{form_id}/report")
+async def report_form_violation(form_id: str, payload: ReportFormPayload):
+    """Store form violation report submitted by responder."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+        
+    form_exists = await db.db["forms"].find_one({"_id": form_id})
+    if not form_exists:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    report_doc = {
+        "_id": generate_short_id(),
+        "formId": form_id,
+        "reason": payload.reason.strip(),
+        "details": (payload.details or "").strip(),
+        "createdAt": datetime.now(timezone.utc).replace(tzinfo=None),
+        "status": "pending"
+    }
+    await db.db["form_reports"].insert_one(report_doc)
+    return {"message": "Form violation report submitted for review"}
+
+@app.get("/api/forms/{form_id}/messages")
+async def get_form_messages(form_id: str, request: Request):
+    """Retrieve all messages sent to form owner by users (Editor access required)."""
+    if db.db is None:
+        return []
+        
+    existing_form = await db.db["forms"].find_one({"_id": form_id})
+    if not existing_form:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    if not await check_editor_permission(existing_form, request):
+        raise HTTPException(status_code=403, detail="Forbidden: Editor access required")
+        
+    messages = []
+    cursor = db.db["form_messages"].find({"formId": form_id}).sort("createdAt", -1)
+    async for doc in cursor:
+        doc["id"] = doc["_id"]
+        doc.pop("_id", None)
+        if isinstance(doc.get("createdAt"), datetime):
+            doc["createdAt"] = doc["createdAt"].isoformat()
+        messages.append(doc)
+    return messages
+
+@app.get("/api/forms/{form_id}/reports")
+async def get_form_reports(form_id: str, request: Request):
+    """Retrieve all violation reports submitted against form (Editor access required)."""
+    if db.db is None:
+        return []
+        
+    existing_form = await db.db["forms"].find_one({"_id": form_id})
+    if not existing_form:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    if not await check_editor_permission(existing_form, request):
+        raise HTTPException(status_code=403, detail="Forbidden: Editor access required")
+        
+    reports = []
+    cursor = db.db["form_reports"].find({"formId": form_id}).sort("createdAt", -1)
+    async for doc in cursor:
+        doc["id"] = doc["_id"]
+        doc.pop("_id", None)
+        if isinstance(doc.get("createdAt"), datetime):
+            doc["createdAt"] = doc["createdAt"].isoformat()
+        reports.append(doc)
+    return reports
 
 # =========================================================================
 # FILE UPLOAD API
