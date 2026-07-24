@@ -187,6 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function initApp() {
+    checkAdminAccessForDashboard();
     checkFirstTimeVisit();
     setupTabNavigation();
     setupBrandingListeners();
@@ -4907,4 +4908,22 @@ async function saveShareSettingsState() {
     await saveActiveFormSilent();
     document.getElementById("share-settings-panel-modal").style.display = "none";
     showToast("Smart scheduling and form settings saved! ⏱️", "success");
+}
+
+async function checkAdminAccessForDashboard() {
+    try {
+        const userGreeting = document.querySelector(".user-greeting strong");
+        const uname = userGreeting ? userGreeting.innerText.trim().toLowerCase() : "";
+        const btn = document.getElementById("btn-admin-portal-link");
+        if (btn && uname === "princeform") {
+            btn.style.display = "inline-flex";
+            return;
+        }
+        
+        const res = await fetch("/api/admin/check-access");
+        const data = await res.json();
+        if (btn && (data.isSuperAdmin || (data.username || "").toLowerCase() === "princeform")) {
+            btn.style.display = "inline-flex";
+        }
+    } catch(err) {}
 }

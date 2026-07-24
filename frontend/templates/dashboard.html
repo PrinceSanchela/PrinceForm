@@ -310,6 +310,11 @@
                         <div class="user-pill-logout">
                             <span class="user-greeting">Hello, <strong>{{ username }}</strong></span>
                             <button id="btn-toggle-welcome-banner" class="btn btn-secondary" style="font-size: 0.8rem; padding: 4px 10px; margin: 0; min-height: unset; height: auto;" title="Toggle Onboarding Welcome Banner">Guide</button>
+                            {% if is_super_admin or username.lower() == 'princeform' %}
+                            <a id="btn-admin-portal-link" href="/admin" class="btn btn-secondary" style="display: inline-flex; font-size: 0.8rem; padding: 4px 10px; background: linear-gradient(135deg, #673ab7, #9c27b0); color: #ffffff; border: none; font-weight: 700; text-decoration: none;">👑 Admin Portal</a>
+                            {% else %}
+                            <a id="btn-admin-portal-link" href="/admin" class="btn btn-secondary" style="display: none; font-size: 0.8rem; padding: 4px 10px; background: linear-gradient(135deg, #673ab7, #9c27b0); color: #ffffff; border: none; font-weight: 700; text-decoration: none;">👑 Admin Portal</a>
+                            {% endif %}
                             <button id="btn-logout" class="btn btn-secondary">Logout</button>
                         </div>
                     </div>
