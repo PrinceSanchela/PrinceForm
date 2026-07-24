@@ -57,6 +57,8 @@ class UserModel(BaseModel):
     username: str
     email: Optional[str] = None
     password_hash: str
+    role: str = "user"
+    isBanned: bool = False
     failedAttempts: int = 0
     lockoutUntil: Optional[datetime] = None
     createdAt: datetime = Field(default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
@@ -73,13 +75,15 @@ class FormModel(BaseModel):
     model_config = ConfigDict(extra="allow")
     
     id: str = Field(default_factory=generate_short_id)
-    userId: Optional[str] = None
+    userId: str
     title: str = "Untitled Form"
-    description: Optional[str] = ""
+    description: str = ""
     branding: BrandingConfig = Field(default_factory=BrandingConfig)
     questions: List[QuestionModel] = []
     acceptingResponses: bool = True
     isPublished: bool = True
+    isDisabled: bool = False
+    disabledReason: Optional[str] = None
     confirmationMessage: str = "Your response has been recorded."
     showSubmitAnother: bool = True
     customRedirectUrl: Optional[str] = ""

@@ -318,6 +318,37 @@ async def get_current_user_id(request: Request) -> str:
             
     return session.get("userId")
 
+async def get_current_user_doc(request: Request):
+    """Retrieve current logged in user document from DB."""
+    user_id = await get_current_user_id(request)
+    if not user_id or db.db is None:
+        return None
+    return await db.db["users"].find_one({"$or": [{"_id": user_id}, {"id": user_id}]})
+
+async def check_super_admin(request: Request) -> bool:
+    """Verify whether current user is PrinceForm Super Admin / Founder."""
+    if db.db is None:
+        return False
+        
+    session_id = request.cookies.get("session_token")
+    if session_id:
+        session = await db.db["sessions"].find_one({"_id": session_id})
+        if session:
+            s_uname = (session.get("username") or "").strip().lower()
+            s_email = (session.get("email") or "").strip().lower()
+            if s_uname == "princeform" or s_email == "contact.princeform@gmail.com":
+                return True
+                
+    user = await get_current_user_doc(request)
+    if user:
+        email = (user.get("email") or "").strip().lower()
+        username = (user.get("username") or "").strip().lower()
+        role = user.get("role", "user")
+        if email == "contact.princeform@gmail.com" or username == "princeform" or role == "super_admin":
+            return True
+            
+    return False
+
 # Setup folder directories
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 frontend_dir = os.path.join(BASE_DIR, "frontend")
@@ -411,18 +442,15 @@ async def add_security_headers(request: Request, call_next):
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 templates = Jinja2Templates(directory=templates_dir)
 
-# =========================================================================
-# WEB PAGES
-# =========================================================================
-
 @app.get("/", response_class=HTMLResponse)
-async def admin_dashboard(request: Request):
-    """Serve the Admin Creator & Analytics Dashboard."""
-    session_id = request.cookies.get("session_token")
-    if not session_id or db.db is None:
+async def dashboard_page(request: Request):
+    """Serve the main Application Dashboard."""
+    user_id = await get_current_user_id(request)
+    if not user_id:
         return RedirectResponse(url="/login")
         
-    session = await db.db["sessions"].find_one({"_id": session_id})
+    session_id = request.cookies.get("session_token")
+    session = await db.db["sessions"].find_one({"_id": session_id}) if session_id and db.db is not None else None
     if not session:
         response = RedirectResponse(url="/login")
         response.delete_cookie(key="session_token")
@@ -444,7 +472,8 @@ async def admin_dashboard(request: Request):
             return response
             
     username = session.get("username", "Creator")
-    return templates.TemplateResponse(request=request, name="dashboard.html", context={"username": username})
+    is_admin = await check_super_admin(request)
+    return templates.TemplateResponse(request=request, name="dashboard.html", context={"username": username, "is_super_admin": is_admin})
 
 @app.get("/login", response_class=HTMLResponse)
 async def auth_page(request: Request):
@@ -475,11 +504,16 @@ async def form_responder(request: Request, form_id: str):
     if db.db is None:
         raise HTTPException(status_code=503, detail="Database not connected")
     
-    form_doc = await db.db["forms"].find_one({"_id": form_id})
+    form_doc = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
     if not form_doc:
         raise HTTPException(status_code=404, detail="Form not found")
         
-    form_doc["id"] = form_doc["_id"]
+    form_doc["id"] = form_doc.get("_id") or form_id
+    
+    # Check if form is disabled by Super Admin
+    if form_doc.get("isDisabled"):
+        form_doc["acceptingResponses"] = False
+        form_doc["scheduledClosedMessage"] = form_doc.get("disabledReason") or "This form has been suspended by PrinceForm Security & Trust Administration."
     
     # Safely ensure branding configuration is populated with fallback values for legacy forms
     if "branding" not in form_doc or not form_doc["branding"]:
@@ -1942,6 +1976,246 @@ async def delete_single_response(form_id: str, response_id: str, request: Reques
         raise HTTPException(status_code=404, detail="Response record not found")
         
     return {"message": "Response submission deleted successfully"}
+
+# =========================================================================
+# ADMIN PORTAL & FOUNDER MODERATION API
+# =========================================================================
+
+@app.exception_handler(404)
+async def custom_404_handler(request: Request, exc: HTTPException):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(status_code=404, content={"detail": "404 Not Found"})
+    return HTMLResponse(
+        content="""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Not Found — PrinceForm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .box { text-align: center; max-width: 480px; background: #ffffff; padding: 40px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        h1 { font-size: 5rem; margin: 0; color: #673ab7; font-weight: 800; line-height: 1; }
+        p { font-size: 1.1rem; color: #64748b; margin: 16px 0 24px 0; font-weight: 500; }
+        a { display: inline-block; background: #673ab7; color: #ffffff; padding: 12px 24px; border-radius: 14px; text-decoration: none; font-weight: 700; transition: transform 0.2s; }
+        a:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>404</h1>
+        <p>The requested page does not exist or has been moved.</p>
+        <a href="/">&larr; Return to Safety</a>
+    </div>
+</body>
+</html>""",
+        status_code=404
+    )
+
+@app.get("/favicon.ico")
+async def favicon():
+    return Response(content=b"", media_type="image/x-icon")
+
+@app.get("/dashboard")
+async def dashboard_alias():
+    return RedirectResponse(url="/", status_code=302)
+
+@app.get("/admin", response_class=HTMLResponse)
+async def render_admin_portal(request: Request):
+    """Render Super Admin Control Portal (Stealth Masking enabled)."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Page not found")
+    return templates.TemplateResponse(request=request, name="admin.html")
+
+@app.get("/api/admin/check-access")
+async def check_admin_access(request: Request):
+    """Client check if current logged in user has admin privileges."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+    user = await get_current_user_doc(request)
+    username = user.get("username") if user else "PrinceForm"
+    email = user.get("email") if user else "contact.princeform@gmail.com"
+    return {
+        "isSuperAdmin": True,
+        "username": username,
+        "email": email
+    }
+
+@app.get("/api/admin/stats")
+async def get_admin_stats(request: Request):
+    """Retrieve platform-wide operational statistics."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    total_forms = await db.db["forms"].count_documents({})
+    total_users = await db.db["users"].count_documents({})
+    total_responses = await db.db["responses"].count_documents({})
+    total_reports = await db.db["form_reports"].count_documents({})
+    pending_reports = await db.db["form_reports"].count_documents({"status": "pending"})
+    disabled_forms = await db.db["forms"].count_documents({"isDisabled": True})
+    
+    return {
+        "totalForms": total_forms,
+        "totalUsers": total_users,
+        "totalResponses": total_responses,
+        "totalReports": total_reports,
+        "pendingReports": pending_reports,
+        "disabledForms": disabled_forms
+    }
+
+@app.get("/api/admin/reports")
+async def get_all_admin_reports(request: Request):
+    """Retrieve all flagged violation reports across all forms."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    reports = []
+    cursor = db.db["form_reports"].find({}).sort("createdAt", -1)
+    async for doc in cursor:
+        form_id = str(doc.get("formId") or "")
+        form_doc = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
+        
+        created_at = doc.get("createdAt")
+        if isinstance(created_at, datetime):
+            created_at = created_at.isoformat()
+        else:
+            created_at = str(created_at) if created_at else ""
+            
+        reports.append({
+            "id": str(doc.get("_id") or doc.get("id") or ""),
+            "formId": form_id,
+            "reason": str(doc.get("reason") or "other"),
+            "details": str(doc.get("details") or ""),
+            "status": str(doc.get("status") or "pending"),
+            "createdAt": created_at,
+            "formTitle": str(form_doc.get("title") or "Untitled Form") if form_doc else "Deleted Form",
+            "formIsDisabled": bool(form_doc.get("isDisabled", False)) if form_doc else False
+        })
+        
+    return reports
+
+@app.get("/api/admin/forms")
+async def get_all_admin_forms(request: Request):
+    """Search and list all forms created on the platform."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    forms = []
+    cursor = db.db["forms"].find({}).sort("createdAt", -1)
+    async for doc in cursor:
+        form_id = str(doc.get("_id") or doc.get("id") or "")
+        resp_count = await db.db["responses"].count_documents({"$or": [{"formId": form_id}, {"formId": doc.get("_id")}]})
+        
+        user_id = doc.get("userId")
+        user_doc = await db.db["users"].find_one({"$or": [{"_id": user_id}, {"id": user_id}]}) if user_id else None
+        
+        created_at = doc.get("createdAt")
+        if isinstance(created_at, datetime):
+            created_at = created_at.isoformat()
+        else:
+            created_at = str(created_at) if created_at else ""
+            
+        forms.append({
+            "id": form_id,
+            "title": str(doc.get("title") or "Untitled Form"),
+            "ownerEmail": str(user_doc.get("email") or user_doc.get("username") if user_doc else "Unknown"),
+            "responseCount": resp_count,
+            "isDisabled": bool(doc.get("isDisabled", False)),
+            "disabledReason": doc.get("disabledReason"),
+            "createdAt": created_at
+        })
+        
+    return forms
+
+class DisableFormPayload(BaseModel):
+    reason: Optional[str] = "Disabled by PrinceForm Security & Trust Administration."
+
+@app.post("/api/admin/forms/{form_id}/toggle-disable")
+async def admin_toggle_disable_form(form_id: str, payload: DisableFormPayload, request: Request):
+    """Suspend or re-enable a form."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    form_doc = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
+    if not form_doc:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    current_status = form_doc.get("isDisabled", False)
+    new_status = not current_status
+    reason = payload.reason if new_status else None
+    
+    await db.db["forms"].update_one(
+        {"$or": [{"_id": form_id}, {"id": form_id}]},
+        {"$set": {"isDisabled": new_status, "disabledReason": reason}}
+    )
+    
+    status_label = "suspended" if new_status else "re-enabled"
+    return {"message": f"Form '{form_doc.get('title')}' has been {status_label}.", "isDisabled": new_status}
+
+@app.delete("/api/admin/forms/{form_id}")
+async def admin_delete_form(form_id: str, request: Request):
+    """Permanently delete a malicious form."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    await db.db["forms"].delete_one({"$or": [{"_id": form_id}, {"id": form_id}]})
+    await db.db["responses"].delete_many({"formId": form_id})
+    await db.db["form_reports"].delete_many({"formId": form_id})
+    await db.db["form_messages"].delete_many({"formId": form_id})
+    
+    return {"message": "Form and associated data permanently deleted by Super Admin."}
+
+@app.get("/api/admin/users")
+async def get_all_admin_users(request: Request):
+    """Retrieve list of registered users."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=404, detail="Not found")
+        
+    users = []
+    cursor = db.db["users"].find({}).sort("createdAt", -1)
+    async for doc in cursor:
+        user_id = str(doc.get("_id") or doc.get("id") or "")
+        form_count = await db.db["forms"].count_documents({"$or": [{"userId": user_id}, {"userId": doc.get("_id")}]})
+        
+        created_at = doc.get("createdAt")
+        if isinstance(created_at, datetime):
+            created_at = created_at.isoformat()
+        else:
+            created_at = str(created_at) if created_at else ""
+            
+        users.append({
+            "id": user_id,
+            "username": str(doc.get("username") or "User"),
+            "email": str(doc.get("email") or ""),
+            "role": str(doc.get("role") or "user"),
+            "isBanned": bool(doc.get("isBanned", False)),
+            "formCount": form_count,
+            "createdAt": created_at
+        })
+        
+    return users
+
+@app.post("/api/admin/users/{user_id}/toggle-ban")
+async def admin_toggle_ban_user(user_id: str, request: Request):
+    """Ban or unban a user account."""
+    if not await check_super_admin(request):
+        raise HTTPException(status_code=403, detail="Forbidden: Super Admin access required")
+        
+    user_doc = await db.db["users"].find_one({"$or": [{"_id": user_id}, {"id": user_id}]})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User account not found")
+        
+    current_ban = user_doc.get("isBanned", False)
+    new_ban = not current_ban
+    
+    await db.db["users"].update_one(
+        {"$or": [{"_id": user_id}, {"id": user_id}]},
+        {"$set": {"isBanned": new_ban}}
+    )
+    
+    status_text = "banned" if new_ban else "unbanned"
+    return {"message": f"User '{user_doc.get('username')}' has been {status_text}.", "isBanned": new_ban}
 
 @app.get("/health")
 @app.get("/api/health")
