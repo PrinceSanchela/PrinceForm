@@ -18,7 +18,7 @@ function showToast(message, type = "info", duration = 3800) {
     if (!container) {
         container = document.createElement("div");
         container.id = "toast-container";
-        container.style.cssText = "position: fixed; top: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 420px; width: calc(100% - 48px); font-family: 'Outfit', 'Inter', sans-serif;";
+        container.style.cssText = "position: fixed; top: 24px; right: 24px; z-index: 1000000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 420px; width: calc(100% - 48px); font-family: 'Outfit', 'Inter', sans-serif;";
         document.body.appendChild(container);
     }
     
@@ -1852,7 +1852,7 @@ function openContactOwnerModal() {
     const senderEmail = verifiedAccountUser && verifiedAccountUser.email ? verifiedAccountUser.email : "";
 
     modal.innerHTML = `
-        <div style="background: #ffffff; border-radius: 24px; max-width: 480px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 18px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; box-sizing: border-box;">
+        <div style="background: #ffffff; border-radius: 24px; max-width: 480px; width: calc(100vw - 32px); padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 16px; font-family: 'Outfit', 'Roboto', sans-serif; color: #202124; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <div style="width: 40px; height: 40px; border-radius: 50%; background: #e8f0fe; color: #1a73e8; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; flex-shrink: 0;">✉️</div>
@@ -1860,6 +1860,9 @@ function openContactOwnerModal() {
                 </div>
                 <button type="button" onclick="closeFooterModal('contact-owner-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
+
+            <!-- Inline Error Alert -->
+            <div id="contact-owner-error-alert" style="display: none; background: #fce8e6; border: 1px solid rgba(217, 48, 37, 0.3); border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; color: #c5221f; font-weight: 500;"></div>
 
             <div style="background: #e8f0fe; border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; color: #1a73e8; font-weight: 500; display: flex; align-items: center; gap: 8px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
@@ -1879,7 +1882,7 @@ function openContactOwnerModal() {
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
                 <button type="button" onclick="closeFooterModal('contact-owner-modal')" style="border: 1px solid #dadce0; background: #ffffff; color: #3c4043; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='#ffffff'">Cancel</button>
-                <button type="button" onclick="sendContactOwnerMessage()" style="background: #1a73e8; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,0.3); transition: background 0.2s;" onmouseover="this.style.background='#1557b0'" onmouseout="this.style.background='#1a73e8'">Send Message 📤</button>
+                <button type="button" id="contact-owner-submit-btn" onclick="sendContactOwnerMessage()" style="background: #1a73e8; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,0.3); transition: background 0.2s;" onmouseover="this.style.background='#1557b0'" onmouseout="this.style.background='#1a73e8'">Send Message 📤</button>
             </div>
         </div>
     `;
@@ -1973,6 +1976,9 @@ function openReportFormModal() {
                 <button type="button" onclick="closeFooterModal('report-form-modal')" style="background: none; border: none; font-size: 1.5rem; color: #5f6368; cursor: pointer; padding: 2px 8px; line-height: 1;">&times;</button>
             </div>
 
+            <!-- Inline Error Alert -->
+            <div id="report-form-error-alert" style="display: none; background: #fce8e6; border: 1px solid rgba(217, 48, 37, 0.3); border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; color: #c5221f; font-weight: 500;"></div>
+
             <div style="background: #fce8e6; border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; color: #c5221f; font-weight: 500;">
                 If you believe this form violates terms or contains harmful phishing content, submit a report for safety review:
             </div>
@@ -1996,7 +2002,7 @@ function openReportFormModal() {
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
                 <button type="button" onclick="closeFooterModal('report-form-modal')" style="border: 1px solid #dadce0; background: #ffffff; color: #3c4043; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='#ffffff'">Cancel</button>
-                <button type="button" onclick="submitFormViolationReport()" style="background: #d93025; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(217,48,37,0.3); transition: background 0.2s;" onmouseover="this.style.background='#b31412'" onmouseout="this.style.background='#d93025'">Submit Report 🚩</button>
+                <button type="button" id="report-form-submit-btn" onclick="submitFormViolationReport()" style="background: #d93025; border: none; color: #ffffff; border-radius: 24px; font-size: 0.88rem; font-weight: 600; padding: 8px 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(217,48,37,0.3); transition: background 0.2s;" onmouseover="this.style.background='#b31412'" onmouseout="this.style.background='#d93025'">Submit Report 🚩</button>
             </div>
         </div>
     `;
@@ -2011,7 +2017,11 @@ function closeFooterModal(modalId) {
 async function sendContactOwnerMessage() {
     const emailEl = document.getElementById("contact-owner-email");
     const msgEl = document.getElementById("contact-owner-message");
+    const alertEl = document.getElementById("contact-owner-error-alert");
+    const btnEl = document.getElementById("contact-owner-submit-btn");
     const formIdEl = document.getElementById("form-id-hidden");
+    
+    if (alertEl) { alertEl.style.display = "none"; alertEl.innerText = ""; }
     
     const senderEmail = emailEl ? emailEl.value.trim() : "";
     const msg = msgEl ? msgEl.value.trim() : "";
@@ -2021,14 +2031,27 @@ async function sendContactOwnerMessage() {
         if (parts.length >= 2) formId = parts[1];
     }
     
-    if (!senderEmail || !senderEmail.includes("@")) {
-        showToast("Please enter a valid email address.", "warning");
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!senderEmail || !emailRegex.test(senderEmail)) {
+        if (alertEl) {
+            alertEl.style.display = "block";
+            alertEl.innerText = "Please enter a valid email address (e.g. name@example.com).";
+        } else {
+            showToast("Please enter a valid email address.", "warning");
+        }
         return;
     }
     if (!msg) {
-        showToast("Please enter a message for the form owner.", "warning");
+        if (alertEl) {
+            alertEl.style.display = "block";
+            alertEl.innerText = "Please enter a message for the form owner.";
+        } else {
+            showToast("Please enter a message for the form owner.", "warning");
+        }
         return;
     }
+    
+    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Sending..."; }
     
     try {
         const res = await fetch(`/api/forms/${formId}/contact-owner`, {
@@ -2041,17 +2064,35 @@ async function sendContactOwnerMessage() {
             showToast("Message sent to form owner! ✉️", "success");
             if (msgEl) msgEl.value = "";
         } else {
-            showToast("Failed to send message to form owner.", "error");
+            const errData = await res.json().catch(() => ({}));
+            const errMsg = errData.detail || "Failed to send message to form owner.";
+            if (alertEl) {
+                alertEl.style.display = "block";
+                alertEl.innerText = errMsg;
+            } else {
+                showToast(errMsg, "error");
+            }
         }
     } catch(err) {
-        showToast("Error connecting to server.", "error");
+        if (alertEl) {
+            alertEl.style.display = "block";
+            alertEl.innerText = "Error connecting to server. Please try again.";
+        } else {
+            showToast("Error connecting to server.", "error");
+        }
+    } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = "Send Message 📤"; }
     }
 }
 
 async function submitFormViolationReport() {
     const reasonEl = document.getElementById("report-reason-select");
     const detailsEl = document.getElementById("report-details-text");
+    const alertEl = document.getElementById("report-form-error-alert");
+    const btnEl = document.getElementById("report-form-submit-btn");
     const formIdEl = document.getElementById("form-id-hidden");
+    
+    if (alertEl) { alertEl.style.display = "none"; alertEl.innerText = ""; }
     
     const reason = reasonEl ? reasonEl.value : "other";
     const details = detailsEl ? detailsEl.value.trim() : "";
@@ -2060,6 +2101,8 @@ async function submitFormViolationReport() {
         const parts = window.location.pathname.split("/").filter(Boolean);
         if (parts.length >= 2) formId = parts[1];
     }
+    
+    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Submitting..."; }
     
     try {
         const res = await fetch(`/api/forms/${formId}/report`, {
@@ -2072,9 +2115,23 @@ async function submitFormViolationReport() {
             showToast("Form report submitted for review. Thank you! 🚩", "success");
             if (detailsEl) detailsEl.value = "";
         } else {
-            showToast("Failed to submit form report.", "error");
+            const errData = await res.json().catch(() => ({}));
+            const errMsg = errData.detail || "Failed to submit form report.";
+            if (alertEl) {
+                alertEl.style.display = "block";
+                alertEl.innerText = errMsg;
+            } else {
+                showToast(errMsg, "error");
+            }
         }
     } catch(err) {
-        showToast("Error connecting to server.", "error");
+        if (alertEl) {
+            alertEl.style.display = "block";
+            alertEl.innerText = "Error connecting to server. Please try again.";
+        } else {
+            showToast("Error connecting to server.", "error");
+        }
+    } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = "Submit Report 🚩"; }
     }
 }

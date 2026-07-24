@@ -54,6 +54,10 @@ def hash_otp_code(code: str) -> str:
     """Hash the OTP code using SHA-256 for secure storage."""
     return hashlib.sha256(code.encode('utf-8')).hexdigest()
 
+def generate_short_id() -> str:
+    """Generate a unique 12-character hex ID for forms, messages, and reports."""
+    return secrets.token_hex(6)
+
 def send_smtp_signup_otp_email(to_email: str, code: str):
     """Send a signup email verification OTP using SMTP credentials. Falls back to logging if unconfigured."""
     if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
@@ -1511,15 +1515,25 @@ async def contact_form_owner(form_id: str, payload: ContactOwnerPayload):
     if db.db is None:
         raise HTTPException(status_code=503, detail="Database not connected")
         
-    form_exists = await db.db["forms"].find_one({"_id": form_id})
+    form_exists = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
     if not form_exists:
         raise HTTPException(status_code=404, detail="Form not found")
         
+    email_clean = payload.senderEmail.strip().lower()
+    msg_clean = payload.message.strip()
+    
+    if not email_clean or "@" not in email_clean:
+        raise HTTPException(status_code=400, detail="Invalid sender email address")
+    if not msg_clean or len(msg_clean) > 3000:
+        raise HTTPException(status_code=400, detail="Message content must be between 1 and 3000 characters")
+        
+    actual_form_id = form_exists.get("_id") or form_exists.get("id") or form_id
+    
     msg_doc = {
         "_id": generate_short_id(),
-        "formId": form_id,
-        "senderEmail": payload.senderEmail.strip(),
-        "message": payload.message.strip(),
+        "formId": actual_form_id,
+        "senderEmail": email_clean,
+        "message": msg_clean,
         "createdAt": datetime.now(timezone.utc).replace(tzinfo=None),
         "read": False
     }
@@ -1532,15 +1546,17 @@ async def report_form_violation(form_id: str, payload: ReportFormPayload):
     if db.db is None:
         raise HTTPException(status_code=503, detail="Database not connected")
         
-    form_exists = await db.db["forms"].find_one({"_id": form_id})
+    form_exists = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
     if not form_exists:
         raise HTTPException(status_code=404, detail="Form not found")
         
+    actual_form_id = form_exists.get("_id") or form_exists.get("id") or form_id
+        
     report_doc = {
         "_id": generate_short_id(),
-        "formId": form_id,
+        "formId": actual_form_id,
         "reason": payload.reason.strip(),
-        "details": (payload.details or "").strip(),
+        "details": (payload.details or "").strip()[:2000],
         "createdAt": datetime.now(timezone.utc).replace(tzinfo=None),
         "status": "pending"
     }
@@ -1553,15 +1569,16 @@ async def get_form_messages(form_id: str, request: Request):
     if db.db is None:
         return []
         
-    existing_form = await db.db["forms"].find_one({"_id": form_id})
+    existing_form = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
     if not existing_form:
         raise HTTPException(status_code=404, detail="Form not found")
         
     if not await check_editor_permission(existing_form, request):
         raise HTTPException(status_code=403, detail="Forbidden: Editor access required")
         
+    actual_form_id = existing_form.get("_id") or existing_form.get("id") or form_id
     messages = []
-    cursor = db.db["form_messages"].find({"formId": form_id}).sort("createdAt", -1)
+    cursor = db.db["form_messages"].find({"$or": [{"formId": actual_form_id}, {"formId": form_id}]}).sort("createdAt", -1)
     async for doc in cursor:
         doc["id"] = doc["_id"]
         doc.pop("_id", None)
@@ -1576,15 +1593,16 @@ async def get_form_reports(form_id: str, request: Request):
     if db.db is None:
         return []
         
-    existing_form = await db.db["forms"].find_one({"_id": form_id})
+    existing_form = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
     if not existing_form:
         raise HTTPException(status_code=404, detail="Form not found")
         
     if not await check_editor_permission(existing_form, request):
         raise HTTPException(status_code=403, detail="Forbidden: Editor access required")
         
+    actual_form_id = existing_form.get("_id") or existing_form.get("id") or form_id
     reports = []
-    cursor = db.db["form_reports"].find({"formId": form_id}).sort("createdAt", -1)
+    cursor = db.db["form_reports"].find({"$or": [{"formId": actual_form_id}, {"formId": form_id}]}).sort("createdAt", -1)
     async for doc in cursor:
         doc["id"] = doc["_id"]
         doc.pop("_id", None)
@@ -1592,6 +1610,22 @@ async def get_form_reports(form_id: str, request: Request):
             doc["createdAt"] = doc["createdAt"].isoformat()
         reports.append(doc)
     return reports
+
+@app.delete("/api/forms/{form_id}/messages/{message_id}")
+async def delete_form_message(form_id: str, message_id: str, request: Request):
+    """Delete a contact message from owner inbox."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+        
+    existing_form = await db.db["forms"].find_one({"$or": [{"_id": form_id}, {"id": form_id}]})
+    if not existing_form:
+        raise HTTPException(status_code=404, detail="Form not found")
+        
+    if not await check_editor_permission(existing_form, request):
+        raise HTTPException(status_code=403, detail="Forbidden: Editor access required")
+        
+    await db.db["form_messages"].delete_one({"_id": message_id})
+    return {"message": "Message deleted successfully"}
 
 # =========================================================================
 # FILE UPLOAD API
