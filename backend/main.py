@@ -511,9 +511,11 @@ async def form_responder(request: Request, form_id: str):
     form_doc["id"] = form_doc.get("_id") or form_id
     
     # Check if form is disabled by Super Admin
-    if form_doc.get("isDisabled"):
+    is_disabled = bool(form_doc.get("isDisabled") or form_doc.get("is_disabled"))
+    if is_disabled:
+        form_doc["isDisabled"] = True
         form_doc["acceptingResponses"] = False
-        form_doc["scheduledClosedMessage"] = form_doc.get("disabledReason") or "This form has been suspended by PrinceForm Security & Trust Administration."
+        form_doc["scheduledClosedMessage"] = str(form_doc.get("disabledReason") or "This form has been suspended by PrinceForm Security & Trust Administration.")
     
     # Safely ensure branding configuration is populated with fallback values for legacy forms
     if "branding" not in form_doc or not form_doc["branding"]:
@@ -2132,8 +2134,11 @@ class DisableFormPayload(BaseModel):
     reason: Optional[str] = "Disabled by PrinceForm Security & Trust Administration."
 
 @app.post("/api/admin/forms/{form_id}/toggle-disable")
-async def admin_toggle_disable_form(form_id: str, payload: DisableFormPayload, request: Request):
+async def admin_toggle_disable_form(form_id: str, request: Request):
     """Suspend or re-enable a form."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+
     if not await check_super_admin(request):
         raise HTTPException(status_code=404, detail="Not found")
         
@@ -2141,21 +2146,33 @@ async def admin_toggle_disable_form(form_id: str, payload: DisableFormPayload, r
     if not form_doc:
         raise HTTPException(status_code=404, detail="Form not found")
         
-    current_status = form_doc.get("isDisabled", False)
+    reason = "Disabled by PrinceForm Security & Trust Administration."
+    try:
+        body = await request.json()
+        if isinstance(body, dict) and body.get("reason"):
+            reason = str(body.get("reason")).strip()
+    except Exception:
+        pass
+
+    current_status = bool(form_doc.get("isDisabled", False))
     new_status = not current_status
-    reason = payload.reason if new_status else None
+    set_reason = reason if new_status else None
     
     await db.db["forms"].update_one(
         {"$or": [{"_id": form_id}, {"id": form_id}]},
-        {"$set": {"isDisabled": new_status, "disabledReason": reason}}
+        {"$set": {"isDisabled": new_status, "disabledReason": set_reason}}
     )
     
     status_label = "suspended" if new_status else "re-enabled"
-    return {"message": f"Form '{form_doc.get('title')}' has been {status_label}.", "isDisabled": new_status}
+    title_str = str(form_doc.get("title") or "Form")
+    return {"message": f"Form '{title_str}' has been {status_label}.", "isDisabled": new_status}
 
 @app.delete("/api/admin/forms/{form_id}")
 async def admin_delete_form(form_id: str, request: Request):
     """Permanently delete a malicious form."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+
     if not await check_super_admin(request):
         raise HTTPException(status_code=404, detail="Not found")
         
@@ -2169,6 +2186,9 @@ async def admin_delete_form(form_id: str, request: Request):
 @app.get("/api/admin/users")
 async def get_all_admin_users(request: Request):
     """Retrieve list of registered users."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+
     if not await check_super_admin(request):
         raise HTTPException(status_code=404, detail="Not found")
         
@@ -2199,14 +2219,17 @@ async def get_all_admin_users(request: Request):
 @app.post("/api/admin/users/{user_id}/toggle-ban")
 async def admin_toggle_ban_user(user_id: str, request: Request):
     """Ban or unban a user account."""
+    if db.db is None:
+        raise HTTPException(status_code=503, detail="Database not connected")
+
     if not await check_super_admin(request):
-        raise HTTPException(status_code=403, detail="Forbidden: Super Admin access required")
+        raise HTTPException(status_code=404, detail="Not found")
         
     user_doc = await db.db["users"].find_one({"$or": [{"_id": user_id}, {"id": user_id}]})
     if not user_doc:
         raise HTTPException(status_code=404, detail="User account not found")
         
-    current_ban = user_doc.get("isBanned", False)
+    current_ban = bool(user_doc.get("isBanned", False))
     new_ban = not current_ban
     
     await db.db["users"].update_one(
@@ -2214,8 +2237,9 @@ async def admin_toggle_ban_user(user_id: str, request: Request):
         {"$set": {"isBanned": new_ban}}
     )
     
+    uname_str = str(user_doc.get("username") or "User")
     status_text = "banned" if new_ban else "unbanned"
-    return {"message": f"User '{user_doc.get('username')}' has been {status_text}.", "isBanned": new_ban}
+    return {"message": f"User '{uname_str}' has been {status_text}.", "isBanned": new_ban}
 
 @app.get("/health")
 @app.get("/api/health")

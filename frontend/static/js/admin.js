@@ -168,22 +168,42 @@ function filterAdminForms() {
 }
 
 async function adminToggleDisableForm(formId) {
-    let reason = "Disabled by PrinceForm Security & Trust Administration.";
     const isConfirm = confirm("Are you sure you want to change the active/suspended status of this form?");
     if (!isConfirm) return;
+    
+    // Instant Optimistic UI Update
+    const targetFormIndex = allAdminForms.findIndex(f => f.id === formId);
+    let prevState = false;
+    if (targetFormIndex !== -1) {
+        prevState = allAdminForms[targetFormIndex].isDisabled;
+        allAdminForms[targetFormIndex].isDisabled = !prevState;
+        renderAdminFormsTable(allAdminForms);
+    }
     
     try {
         const res = await fetch(`/api/admin/forms/${formId}/toggle-disable`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ reason })
+            body: JSON.stringify({ reason: "Disabled by PrinceForm Security & Trust Administration." })
         });
+        const data = await res.json();
         if (res.ok) {
             loadAdminStats();
             loadAdminReports();
             loadAdminForms();
+        } else {
+            // Revert on failure
+            if (targetFormIndex !== -1) {
+                allAdminForms[targetFormIndex].isDisabled = prevState;
+                renderAdminFormsTable(allAdminForms);
+            }
+            alert(data.detail || "Failed to update form status.");
         }
     } catch(err) {
+        if (targetFormIndex !== -1) {
+            allAdminForms[targetFormIndex].isDisabled = prevState;
+            renderAdminFormsTable(allAdminForms);
+        }
         alert("Failed to update form status.");
     }
 }
@@ -191,14 +211,23 @@ async function adminToggleDisableForm(formId) {
 async function adminDeleteForm(formId) {
     if (!confirm("⚠️ PERMANENT DELETION: Are you sure you want to permanently delete this form and all its response submissions?")) return;
     
+    // Instant Optimistic UI Removal
+    allAdminForms = allAdminForms.filter(f => f.id !== formId);
+    renderAdminFormsTable(allAdminForms);
+    
     try {
         const res = await fetch(`/api/admin/forms/${formId}`, { method: "DELETE" });
+        const data = await res.json();
         if (res.ok) {
             loadAdminStats();
             loadAdminReports();
             loadAdminForms();
+        } else {
+            loadAdminForms(); // Re-sync table on error
+            alert(data.detail || "Failed to delete form.");
         }
     } catch(err) {
+        loadAdminForms();
         alert("Failed to delete form.");
     }
 }
@@ -221,7 +250,7 @@ async function loadAdminUsers() {
         users.forEach(u => {
             const dateStr = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "Recently";
             const isBanned = u.isBanned;
-            const isSuperAdmin = u.email === "contact.princeform@gmail.com" || u.username === "PrinceForm" || u.role === "super_admin";
+            const isSuperAdmin = (u.email || "").toLowerCase() === "contact.princeform@gmail.com" || (u.username || "").toLowerCase() === "princeform" || u.role === "super_admin";
             
             html += `
                 <tr>
@@ -259,8 +288,12 @@ async function adminToggleBanUser(userId) {
     
     try {
         const res = await fetch(`/api/admin/users/${userId}/toggle-ban`, { method: "POST" });
+        const data = await res.json();
         if (res.ok) {
+            alert(data.message || "Account status updated successfully.");
             loadAdminUsers();
+        } else {
+            alert(data.detail || "Failed to update user status.");
         }
     } catch(err) {
         alert("Failed to update user status.");
