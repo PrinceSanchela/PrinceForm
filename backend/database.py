@@ -1,4 +1,5 @@
 import logging
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient
 from .config import settings
 
@@ -12,13 +13,16 @@ class DatabaseHelper:
     async def connect_db(self):
         """Establish asynchronous connection to MongoDB and ensure indexes."""
         try:
-            self.client = AsyncIOMotorClient(
-                settings.MONGODB_URL,
-                maxPoolSize=50,
-                minPoolSize=10,
-                serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=5000
-            )
+            client_kwargs = {
+                "maxPoolSize": 50,
+                "minPoolSize": 0,
+                "serverSelectionTimeoutMS": 30000,
+                "connectTimeoutMS": 30000,
+                "socketTimeoutMS": 30000,
+                "retryWrites": True,
+                "tlsCAFile": certifi.where()
+            }
+            self.client = AsyncIOMotorClient(settings.MONGODB_URL, **client_kwargs)
             self.db = self.client[settings.DATABASE_NAME]
             
             # Ping database to verify connection
