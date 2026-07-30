@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrinceForm - Powerful Validation & Better Experience for Google Forms</title>
+    <meta name="description" content="Build Google Forms with powerful validation, cleaner workflows, and a better experience. Free and Open Source form builder hosted live at princeform.onrender.com.">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
+    <link rel="stylesheet" href="/static/css/landing.css">
+</head>
+<body>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="brand-link">
+                <img src="/static/logo.png" alt="PrinceForm Logo" style="width: 38px; height: 38px; object-fit: contain;">
+                <span class="brand-title">PrinceForm</span>
+            </a>
+
+            <!-- Desktop Nav Menu -->
+            <div class="nav-menu-wrapper">
+                <nav>
+                    <ul class="nav-menu">
+                        <li><a href="#features" class="nav-link">Features</a></li>
+                        <li><a href="#demo" class="nav-link">Demo</a></li>
+                        <li><a href="#screenshots" class="nav-link">Showcase</a></li>
+                        <li><a href="#faq" class="nav-link">FAQ</a></li>
+                        <li><a href="#docs" class="nav-link">Docs</a></li>
+                        <li><a href="#github" class="nav-link">GitHub</a></li>
+                    </ul>
+                </nav>
+
+                <div class="nav-actions">
+                    <a href="/login" class="btn btn-secondary">Sign In</a>
+                    <a href="/login#signup" class="btn btn-primary">Get Started Free</a>
+                </div>
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <button class="mobile-nav-toggle" id="mobileNavBtn" onclick="toggleMobileDrawer()" aria-label="Toggle Menu">
+                <svg id="hamburgerIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#features" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Features</a>
+        <a href="#demo" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Interactive Demo</a>
+        <a href="#screenshots" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Showcase</a>
+        <a href="#faq" class="mobile-drawer-link" onclick="toggleMobileDrawer()">FAQ</a>
+        <a href="#docs" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Documentation</a>
+        <a href="#github" class="mobile-drawer-link" onclick="toggleMobileDrawer()">GitHub</a>
+        <a href="#privacy" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Privacy Policy</a>
+        <a href="#contact" class="mobile-drawer-link" onclick="toggleMobileDrawer()">Contact Us</a>
+
+        <div class="mobile-drawer-actions">
+            <a href="/login" class="btn btn-secondary">Sign In</a>
+            <a href="/login#signup" class="btn btn-primary">Get Started Free</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-pill-badge">
+                <span class="live-dot"></span> Live Platform • princeform.onrender.com
+            </div>
+
+            <h1 class="hero-title">
+                PrinceForm
+            </h1>
+
+            <p class="hero-description">
+                Build Forms with powerful validation, cleaner workflows, and a better experience.
+            </p>
+
+            <!-- 4 Key Highlight Badges -->
+            <div class="hero-highlights-row">
+                <div class="highlight-badge-item">
+                    <span class="check-icon">✓</span>
+                    <span>Better Input Validation</span>
+                </div>
+                <div class="highlight-badge-item">
+                    <span class="check-icon">✓</span>
+                    <span>Student Friendly</span>
+                </div>
+                <div class="highlight-badge-item">
+                    <span class="check-icon">✓</span>
+                    <span>Free & Open Source</span>
+                </div>
+                <div class="highlight-badge-item">
+                    <span class="check-icon">✓</span>
+                    <span>Easy Integration</span>
+                </div>
+            </div>
+
+            <div class="hero-cta-group">
+                <a href="/login#signup" class="btn btn-primary btn-lg">Get Started Free</a>
+                <a href="#demo" class="btn btn-secondary btn-lg">Try Interactive Demo</a>
+                <a href="https://github.com/PrinceSanchela/PrinceForm" target="_blank" class="btn btn-github btn-lg">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                    </svg>
+                    GitHub Repository
+                </a>
+            </div>
+
+            <!-- 15-Second Answer Cards Grid -->
+
+            <div class="answers-grid">
+                <div class="answer-card">
+                    <div class="answer-question">
+                        <span class="q-num">1</span>
+                        What is PrinceForm?
+                    </div>
+                    <div class="answer-desc">
+                        A modern form builder integrated with Google Forms that adds real-time input validation, custom branding, and clean response workflows.
+                    </div>
+                </div>
+
+                <div class="answer-card">
+                    <div class="answer-question">
+                        <span class="q-num">2</span>
+                        Why should I use it?
+                    </div>
+                    <div class="answer-desc">
+                        Google Forms accepts invalid phone numbers, wrong roll numbers, and fake data. PrinceForm blocks bad data before it reaches your spreadsheet.
+                    </div>
+                </div>
+
+                <div class="answer-card">
+                    <div class="answer-question">
+                        <span class="q-num">3</span>
+                        How does it solve my problem?
+                    </div>
+                    <div class="answer-desc">
+                        Enforces regex rules, mobile formats, college roll numbers, and clear step-by-step guidance so forms are filled accurately on the first try.
+                    </div>
+                </div>
+
+                <div class="answer-card">
+                    <div class="answer-question">
+                        <span class="q-num">4</span>
+                        Is it free?
+                    </div>
+                    <div class="answer-desc">
+                        <strong>100% Free Forever.</strong> Hosted live at <code>princeform.onrender.com</code> with zero hidden limits.
+                    </div>
+                </div>
+
+                <div class="answer-card">
+                    <div class="answer-question">
+                        <span class="q-num">5</span>
+                        Is it open source?
+                    </div>
+                    <div class="answer-desc">
+                        <strong>100% Open Source</strong> under the MIT License. Host it yourself, inspect the code on GitHub, and customize freely.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo" class="demo-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="section-tag">Live Playground</div>
+                <h2 class="section-title">Nothing Sells Software Like A <span class="gradient-text">Demo</span></h2>
+                <p class="section-subtitle">
+                    Compare standard Google Forms with PrinceForm. Test live input validation directly in your browser below!
+                </p>
+            </div>
+
+            <div class="demo-container-card">
+                <!-- Preset Switcher -->
+                <div class="demo-presets-bar">
+                    <button class="demo-tab-btn active" onclick="switchDemoPreset('phone')">📱 Indian Mobile Number</button>
+                    <button class="demo-tab-btn" onclick="switchDemoPreset('roll')">🎓 University Roll Number</button>
+                    <button class="demo-tab-btn" onclick="switchDemoPreset('email')">✉️ Official College Email</button>
+                    <button class="demo-tab-btn" onclick="switchDemoPreset('regex')">🔢 Custom Regex Rule</button>
+                </div>
+
+                <div class="demo-split-grid">
+                    <!-- Without PrinceForm -->
+                    <div class="demo-box demo-box-without">
+                        <div>
+                            <div class="demo-box-header">
+                                <div class="demo-box-title">
+                                    <svg width="20" height="20" fill="#f59e0b" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                                    </svg>
+                                    Without PrinceForm
+                                </div>
+                                <span class="badge-negative">Standard Google Form</span>
+                            </div>
+
+                            <label class="demo-input-label" id="withoutLabel">Mobile Number</label>
+                            <input type="text" class="demo-input-field" id="withoutInput" value="9876" readonly>
+                            
+                            <div class="demo-feedback-box warning">
+                                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                                </svg>
+                                <div>
+                                    <strong>Response Accepted! ⚠️</strong><br>
+                                    Invalid phone number <code>9876</code> was saved directly to your Google Sheet!
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px; font-size: 0.82rem; color: #94a3b8;">
+                            ❌ Google Forms accepts invalid, incomplete, or gibberish input without warning.
+                        </div>
+                    </div>
+
+                    <!-- With PrinceForm -->
+                    <div class="demo-box demo-box-with">
+                        <div>
+                            <div class="demo-box-header">
+                                <div class="demo-box-title">
+                                    <svg width="20" height="20" fill="#10b981" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                    </svg>
+                                    With PrinceForm
+                                </div>
+                                <span class="badge-positive">Real-Time Protection</span>
+                            </div>
+
+                            <label class="demo-input-label" id="withLabel">Mobile Number (Try typing below!)</label>
+                            <input type="text" class="demo-input-field invalid" id="withInput" placeholder="Enter Indian mobile number..." value="9876" oninput="validateDemoInput()">
+
+                            <div class="demo-feedback-box error" id="withFeedback">
+                                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                                </svg>
+                                <span id="withFeedbackText">❌ Error: Please enter a valid 10-digit Indian mobile number starting with 6-9.</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px; font-size: 0.82rem; color: #0284c7;">
+                            ✓ Real-time validation guarantees 100% clean data before submission.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="section-tag">Capabilities</div>
+                <h2 class="section-title">Built for <span class="gradient-text">Trust, Speed & Accuracy</span></h2>
+                <p class="section-subtitle">
+                    Everything you need to collect verified, error-free responses for your university, event, or business.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Better Input Validation</h3>
+                    <p class="feature-desc">
+                        Set custom regex rules, mobile number length checks, student roll number patterns, and numeric ranges. Stop invalid data before it reaches your database.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Student & Educator Friendly</h3>
+                    <p class="feature-desc">
+                        Pre-built templates designed for university registrations, college events, assignment submissions, and hackathons with zero setup hassle.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Free & Open Source</h3>
+                    <p class="feature-desc">
+                        100% free under the permissive MIT license. No response caps, no paywalled features, and total transparency on GitHub.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Easy Google Sheets Integration</h3>
+                    <p class="feature-desc">
+                        Connect responses straight into Google Sheets with tokenized <code>=IMPORTDATA()</code> formulas, automatically formatted to prevent spreadsheet number truncation.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Real-time Error Guidance</h3>
+                    <p class="feature-desc">
+                        Give users instant clear feedback (e.g., "Please enter a 10-digit mobile number") right as they type, eliminating submission frustration.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Privacy & Security First</h3>
+                    <p class="feature-desc">
+                        SHA-256 session protection, OWASP security headers, brute-force lockout defenses, and zero data tracking or ad monetization.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots & App Showcase Section -->
+    <section id="screenshots" class="screenshots-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="section-tag">Interactive Showcase</div>
+                <h2 class="section-title">Experience PrinceForm <span class="gradient-text">Live</span></h2>
+                <p class="section-subtitle">
+                    Interact directly with the real form builder, responder wizard, and live Google Sheets stream below.
+                </p>
+            </div>
+
+            <div class="showcase-tabs">
+                <button class="showcase-tab active" onclick="switchShowcaseTab(this, 'builder')">🛠️ Drag & Drop Builder</button>
+                <button class="showcase-tab" onclick="switchShowcaseTab(this, 'responder')">📱 Student Responder View</button>
+                <button class="showcase-tab" onclick="switchShowcaseTab(this, 'sheets')">📊 Google Sheets Live Sync</button>
+            </div>
+
+            <div class="showcase-frame">
+                <div class="showcase-topbar">
+                    <span class="dot dot-red"></span>
+                    <span class="dot dot-yellow"></span>
+                    <span class="dot dot-green"></span>
+                    <span class="showcase-url" id="showcaseUrl">https://princeform.onrender.com/dashboard/builder</span>
+                </div>
+                <div class="showcase-content" id="showcaseDisplay">
+                    <!-- Default Builder Widget rendered via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="faq-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="section-tag">Got Questions?</div>
+                <h2 class="section-title">Frequently Asked <span class="gradient-text">Questions</span></h2>
+                <p class="section-subtitle">
+                    Everything you need to know about PrinceForm.
+                </p>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item active" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>Is PrinceForm really 100% free?</span>
+                        <div class="faq-toggle-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Yes! PrinceForm is completely free for students, teachers, creators, and organizations. Hosted live at <code>princeform.onrender.com</code> with zero limits or paywalls.
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>How does PrinceForm prevent bad data in Google Forms?</span>
+                        <div class="faq-toggle-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        PrinceForm acts as a smart validation layer. Instead of accepting raw unverified input like standard Google Forms, PrinceForm evaluates responses against strict validation rules (such as 10-digit Indian phone regex, university roll formats, or custom regex) before saving clean responses to your spreadsheet.
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>Is PrinceForm open source?</span>
+                        <div class="faq-toggle-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Yes, PrinceForm is 100% open source under the MIT License. You can view, audit, fork, or self-host the complete source code on GitHub.
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>How do I sync responses to Google Sheets?</span>
+                        <div class="faq-toggle-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        PrinceForm provides a secure 1-click <code>=IMPORTDATA()</code> formula that pulls your form submissions live into any Google Sheet or Excel workbook, with smart number formatting so phone numbers don't lose leading zeroes or convert to scientific notation.
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>Can I self-host PrinceForm on my own server?</span>
+                        <div class="faq-toggle-icon">+</div>
+                    </div>
+                    <div class="faq-answer">
+                        Absolutely! PrinceForm runs cleanly on Python FastAPI and MongoDB. Simply clone the repository from GitHub, run <code>python run.py</code>, and your local form builder is up and running in minutes.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation & Resources Section -->
+    <section id="docs" class="docs-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="section-tag">Resources</div>
+                <h2 class="section-title">Documentation & <span class="gradient-text">Guides</span></h2>
+                <p class="section-subtitle">
+                    Learn how to set up validated forms, configure regex constraints, and sync data in minutes.
+                </p>
+            </div>
+
+            <div class="docs-grid">
+                <div class="doc-card-item">
+                    <div>
+                        <h3 class="doc-title">🚀 Quickstart Guide</h3>
+                        <p class="doc-text">Learn how to create your first validated form and share responder links in under 2 minutes.</p>
+                    </div>
+                    <a href="/docs/quickstart" class="doc-link">Read Quickstart →</a>
+                </div>
+
+                <div class="doc-card-item">
+                    <div>
+                        <h3 class="doc-title">🧩 Validation Cheatsheet</h3>
+                        <p class="doc-text">Copy-paste ready regex patterns for Indian Mobile Numbers, University Roll Numbers, Aadhaar, and Emails.</p>
+                    </div>
+                    <a href="/docs/validation" class="doc-link">View Cheatsheet →</a>
+                </div>
+
+                <div class="doc-card-item">
+                    <div>
+                        <h3 class="doc-title">📊 Google Sheets Sync</h3>
+                        <p class="doc-text">Step-by-step guide to linking live response streams to Google Sheets and Excel workbooks.</p>
+                    </div>
+                    <a href="/docs/sheets-sync" class="doc-link">Read Sync Guide →</a>
+                </div>
+
+                <div class="doc-card-item">
+                    <div>
+                        <h3 class="doc-title">⚙️ Self-Hosting Guide</h3>
+                        <p class="doc-text">Complete walkthrough to deploy PrinceForm locally or on Render, AWS, or Docker containers.</p>
+                    </div>
+                    <a href="/docs/hosting" class="doc-link">View Deployment Guide →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GitHub Repository Section -->
+    <section id="github" class="github-section">
+        <div class="container">
+            <div class="github-banner-card">
+                <div>
+                    <h2 class="github-title">100% Open Source & Community Driven</h2>
+                    <p class="github-desc">
+                        PrinceForm is built transparently for students and creators. Inspect code, contribute features, or star the project on GitHub.
+                    </p>
+                    
+                    <div class="code-snippet-box">
+                        <code>git clone https://github.com/PrinceSanchela/PrinceForm.git</code>
+                        <button class="copy-code-btn" onclick="copyGitSnippet()">📋 Copy</button>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="https://github.com/PrinceSanchela/PrinceForm" target="_blank" class="btn btn-primary btn-lg">
+                        <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                        </svg>
+                        ⭐ Star on GitHub
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy & Contact Split Section -->
+    <section class="info-split-section">
+        <div class="container">
+            <div class="info-split-grid">
+                <!-- Privacy Card -->
+                <div id="privacy" class="info-card">
+                    <h3 class="info-card-title">
+                        <svg width="24" height="24" fill="#10b981" viewBox="0 0 24 24">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                        </svg>
+                        Privacy Policy
+                    </h3>
+                    <p class="info-card-text">
+                        We believe student and user data should remain 100% private. PrinceForm is engineered with strict security standards:
+                    </p>
+                    <ul class="privacy-bullets">
+                        <li><span class="icon">✓</span> Zero data selling or ad-network tracking.</li>
+                        <li><span class="icon">✓</span> SHA-256 encrypted authentication tokens.</li>
+                        <li><span class="icon">✓</span> Full compliance with educational privacy guidelines.</li>
+                    </ul>
+                    <a href="/privacy" class="btn btn-secondary">Read Full Privacy Policy →</a>
+                </div>
+
+                <!-- Contact Card -->
+                <div id="contact" class="info-card">
+                    <h3 class="info-card-title">
+                        <svg width="24" height="24" fill="#0077ff" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        Get in Touch
+                    </h3>
+                    <p class="info-card-text">
+                        Have a question, feedback, or need help integrating PrinceForm for your university? Send us a message below!
+                    </p>
+
+                    <form class="contact-form-group" onsubmit="handleContactSubmit(event)">
+                        <input type="text" id="contactName" class="contact-input" placeholder="Your Name" required>
+                        <input type="email" id="contactEmail" class="contact-input" placeholder="Your Email Address" required>
+                        <textarea id="contactMessage" class="contact-input" placeholder="How can we help you?" required></textarea>
+                        <div id="contactStatusBox" style="display: none; padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; line-height: 1.5; margin: 4px 0;"></div>
+                        <button type="submit" class="btn btn-primary" id="contactSubmitBtn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Popup for Docs & Guides -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="closeModalDirect()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <div class="brand-link" style="margin-bottom: 16px;">
+                        <img src="/static/logo.png" alt="PrinceForm Logo" style="width: 38px; height: 38px; object-fit: contain;">
+                        <span class="brand-title">PrinceForm</span>
+                    </div>
+                    <p class="footer-brand-desc">
+                        Building Google Forms with powerful validation, cleaner workflows, and a better experience for students and creators worldwide.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title">Product</h4>
+                    <ul class="footer-links">
+                        <li><a href="#features" class="footer-link">Features</a></li>
+                        <li><a href="#demo" class="footer-link">Interactive Demo</a></li>
+                        <li><a href="#screenshots" class="footer-link">Showcase</a></li>
+                        <li><a href="/login" class="footer-link">Dashboard Login</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title">Resources & Code</h4>
+                    <ul class="footer-links">
+                        <li><a href="#docs" class="footer-link">Documentation</a></li>
+                        <li><a href="#github" class="footer-link">GitHub Repository</a></li>
+                        <li><a href="#faq" class="footer-link">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title">Legal & Trust</h4>
+                    <ul class="footer-links">
+                        <li><a href="/privacy" class="footer-link">Privacy Policy</a></li>
+                        <li><a href="/terms" class="footer-link">Terms of Service</a></li>
+                        <li><a href="/security" class="footer-link">Security Statement</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div>© 2026 PrinceForm. Free & Open Source Software. Hosted at <a href="https://princeform.onrender.com" target="_blank" style="color: #38bdf8; text-decoration: none;">princeform.onrender.com</a></div>
+                <div>Built with ❤️ for Students & Creators.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Components & Mini-App Script -->
+    <script>
+        // Toggle Mobile Nav Drawer
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobileDrawer');
+            const icon = document.getElementById('hamburgerIcon');
+            const isOpen = drawer.classList.contains('open');
+
+            if (isOpen) {
+                drawer.classList.remove('open');
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>`;
+            } else {
+                drawer.classList.add('open');
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>`;
+            }
+        }
+
+        // Preset Definitions for Interactive Demo
+        const demoPresets = {
+            phone: {
+                withoutLabel: "Mobile Number",
+                withoutVal: "9876",
+                withLabel: "Mobile Number (Try typing below!)",
+                placeholder: "Enter 10-digit Indian mobile number...",
+                defaultVal: "9876",
+                validate: (val) => {
+                    const phoneRegex = /^[6-9]\d{9}$/;
+                    if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Mobile number cannot be empty." };
+                    if (!/^\d+$/.test(val)) return { isValid: false, msg: "❌ Error: Please enter digits only." };
+                    if (val.length !== 10) return { isValid: false, msg: "❌ Error: Mobile number must be exactly 10 digits (Entered: " + val.length + ")." };
+                    if (!/^[6-9]/.test(val)) return { isValid: false, msg: "❌ Error: Indian mobile numbers must start with 6, 7, 8, or 9." };
+                    if (phoneRegex.test(val)) return { isValid: true, msg: "✓ Valid Indian Mobile Number (+91 " + val + ")" };
+                    return { isValid: false, msg: "❌ Error: Please enter a valid Indian mobile number." };
+                }
+            },
+            roll: {
+                withoutLabel: "University Roll Number",
+                withoutVal: "ABC-123",
+                withLabel: "University Roll Number (Try typing below!)",
+                placeholder: "e.g. 2024CS101",
+                defaultVal: "ABC-123",
+                validate: (val) => {
+                    const rollRegex = /^20\d{2}[A-Z]{2,4}\d{3,4}$/i;
+                    if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Roll number cannot be empty." };
+                    if (rollRegex.test(val.trim())) return { isValid: true, msg: "✓ Valid Student Roll Number (" + val.toUpperCase() + ")" };
+                    return { isValid: false, msg: "❌ Error: Invalid Roll Format. Expected format e.g. 2024CS101" };
+                }
+            },
+            email: {
+                withoutLabel: "College Email Address",
+                withoutVal: "student@gmail.com",
+                withLabel: "Official College Email (Try typing below!)",
+                placeholder: "e.g. student@univ.edu.in",
+                defaultVal: "student@gmail.com",
+                validate: (val) => {
+                    const eduEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$/i;
+                    if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Email address cannot be empty." };
+                    if (eduEmailRegex.test(val.trim())) return { isValid: true, msg: "✓ Official College Email Verified" };
+                    return { isValid: false, msg: "❌ Error: Only official college emails (.edu, .ac.in) are accepted!" };
+                }
+            },
+            regex: {
+                withoutLabel: "Custom Pattern Field",
+                withoutVal: "INVALID_DATA",
+                withLabel: "Custom Regex Pattern /^[A-Z]{3}-\\d{4}$/",
+                placeholder: "e.g. PRF-2026",
+                defaultVal: "INVALID_DATA",
+                validate: (val) => {
+                    const customRegex = /^[A-Z]{3}-\d{4}$/;
+                    if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Value required." };
+                    if (customRegex.test(val.trim())) return { isValid: true, msg: "✓ Pattern Match Confirmed (3 Letters - 4 Digits)" };
+                    return { isValid: false, msg: "❌ Error: Must match 3 uppercase letters dash 4 numbers (e.g. PRF-2026)" };
+                }
+            }
+        };
+
+        let currentPresetKey = 'phone';
+
+        function switchDemoPreset(key) {
+            currentPresetKey = key;
+            const preset = demoPresets[key];
+
+            document.querySelectorAll('.demo-tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('withoutLabel').innerText = preset.withoutLabel;
+            document.getElementById('withoutInput').value = preset.withoutVal;
+
+            document.getElementById('withLabel').innerText = preset.withLabel;
+            const withInput = document.getElementById('withInput');
+            withInput.placeholder = preset.placeholder;
+            withInput.value = preset.defaultVal;
+
+            validateDemoInput();
+        }
+
+        function validateDemoInput() {
+            const input = document.getElementById('withInput');
+            const feedback = document.getElementById('withFeedback');
+            const feedbackText = document.getElementById('withFeedbackText');
+            const preset = demoPresets[currentPresetKey];
+
+            const result = preset.validate(input.value);
+
+            if (result.isValid) {
+                input.className = 'demo-input-field valid';
+                feedback.className = 'demo-feedback-box success';
+                feedbackText.innerText = result.msg;
+            } else {
+                input.className = 'demo-input-field invalid';
+                feedback.className = 'demo-feedback-box error';
+                feedbackText.innerText = result.msg;
+            }
+        }
+
+        // FAQ Toggle Accordion
+        function toggleFaq(element) {
+            const isActive = element.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+            if (!isActive) {
+                element.classList.add('active');
+            }
+        }
+
+        // Live Showcase Mini-App Renderer
+        let builderQuestions = [
+            { id: 1, label: "Full Name", type: "Short Text", required: true, validation: "None" },
+            { id: 2, label: "University Roll Number", type: "Short Text", required: true, validation: "Regex: /^20\\d{2}[A-Z]{2}\\d{3}$/" },
+            { id: 3, label: "Indian Mobile Number", type: "Short Text", required: true, validation: "Regex: /^[6-9]\\d{9}$/" }
+        ];
+
+        let responderStep = 1;
+        let responderData = { name: "Aarav Patel", roll: "2024CS101", phone: "9876543210" };
+
+        let sheetsRows = [
+            { id: "PF-101", name: "Aarav Patel", phone: '="9876543210"', roll: "2024CS101", time: "Just Now" },
+            { id: "PF-102", name: "Priya Sharma", phone: '="9123456789"', roll: "2024EC205", time: "2 mins ago" },
+            { id: "PF-103", name: "Rahul Verma", phone: '="9988776655"', roll: "2024ME088", time: "5 mins ago" }
+        ];
+
+        function switchShowcaseTab(btn, tab) {
+            document.querySelectorAll('.showcase-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            const urlElem = document.getElementById('showcaseUrl');
+            const display = document.getElementById('showcaseDisplay');
+
+            if (tab === 'builder') {
+                urlElem.innerText = "https://princeform.onrender.com/dashboard/builder";
+                renderBuilderWidget();
+            } else if (tab === 'responder') {
+                urlElem.innerText = "https://princeform.onrender.com/form/pf_event_2026";
+                renderResponderWidget();
+            } else if (tab === 'sheets') {
+                urlElem.innerText = "https://docs.google.com/spreadsheets/d/1A8z.../edit";
+                renderSheetsWidget();
+            }
+        }
+
+        function renderBuilderWidget() {
+            const display = document.getElementById('showcaseDisplay');
+            let qHtml = builderQuestions.map(q => `
+                <div class="builder-q-card active">
+                    <div class="builder-q-row">
+                        <input type="text" class="builder-q-label" value="${q.label}" onchange="updateQLabel(${q.id}, this.value)">
+                        <span class="builder-q-badge">${q.validation}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #64748b; display: flex; gap: 12px;">
+                        <span>Field Type: <strong>${q.type}</strong></span>
+                        <span>Required: <strong>${q.required ? 'Yes' : 'No'}</strong></span>
+                    </div>
+                </div>
+            `).join('');
+
+            display.innerHTML = `
+                <div class="builder-widget">
+                    <div class="builder-header">
+                        <input type="text" class="builder-title-input" value="🎓 Annual Tech Fest Registration 2026">
+                        <div class="builder-toolbar">
+                            <button class="builder-tool-btn" onclick="addBuilderQuestion('Short Text')">+ Add Text Field</button>
+                            <button class="builder-tool-btn" onclick="addBuilderQuestion('Phone Regex')">+ Add Verified Phone</button>
+                        </div>
+                    </div>
+                    <div class="builder-questions-list">
+                        ${qHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addBuilderQuestion(type) {
+            const newId = Date.now();
+            if (type === 'Phone Regex') {
+                builderQuestions.push({ id: newId, label: "Emergency Contact Mobile", type: "Short Text", required: true, validation: "Regex: /^[6-9]\\d{9}$/" });
+            } else {
+                builderQuestions.push({ id: newId, label: "Department / Branch", type: "Short Text", required: false, validation: "None" });
+            }
+            renderBuilderWidget();
+        }
+
+        function updateQLabel(id, val) {
+            const q = builderQuestions.find(item => item.id === id);
+            if (q) q.label = val;
+        }
+
+        function renderResponderWidget() {
+            const display = document.getElementById('showcaseDisplay');
+            if (responderStep === 1) {
+                display.innerHTML = `
+                    <div style="max-width: 480px; margin: 0 auto; width: 100%;">
+                        <div style="background: linear-gradient(135deg, #0077ff, #6366f1); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                            <h3 style="margin:0; font-family:'Outfit'; font-size: 1.3rem;">Annual Tech Fest Registration</h3>
+                            <p style="margin: 4px 0 0 0; font-size: 0.85rem; opacity: 0.9;">Step 1 of 2: Student Identification</p>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">Full Student Name</label>
+                                <input type="text" id="respName" class="demo-input-field valid" value="${responderData.name}" oninput="responderData.name=this.value">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">University Roll Number</label>
+                                <input type="text" id="respRoll" class="demo-input-field valid" value="${responderData.roll}" oninput="responderData.roll=this.value">
+                                <div style="font-size: 0.78rem; color: #059669; margin-top: 4px;">✓ Verified Student Roll Format</div>
+                            </div>
+                            <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" onclick="nextResponderStep(2)">Next Step →</button>
+                        </div>
+                    </div>
+                `;
+            } else if (responderStep === 2) {
+                display.innerHTML = `
+                    <div style="max-width: 480px; margin: 0 auto; width: 100%;">
+                        <div style="background: linear-gradient(135deg, #0077ff, #6366f1); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                            <h3 style="margin:0; font-family:'Outfit'; font-size: 1.3rem;">Annual Tech Fest Registration</h3>
+                            <p style="margin: 4px 0 0 0; font-size: 0.85rem; opacity: 0.9;">Step 2 of 2: Contact Details</p>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">Indian Mobile Number</label>
+                                <input type="text" id="respPhone" class="demo-input-field valid" value="${responderData.phone}" oninput="responderData.phone=this.value">
+                                <div style="font-size: 0.78rem; color: #059669; margin-top: 4px;">✓ Valid 10-digit Indian Mobile (+91)</div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button class="btn btn-secondary" style="flex: 1;" onclick="nextResponderStep(1)">← Back</button>
+                                <button class="btn btn-primary" style="flex: 2;" onclick="submitResponderForm()">Submit Form 🎉</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (responderStep === 3) {
+                display.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <div style="width: 60px; height: 60px; background: #d1fae5; color: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 1.8rem;">✓</div>
+                        <h3 style="font-family: 'Outfit'; font-size: 1.6rem; color: #0f172a; margin-bottom: 8px;">Response Submitted Successfully!</h3>
+                        <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 24px;">Your submission has been verified and synced live to Google Sheets.</p>
+                        <button class="btn btn-secondary" onclick="nextResponderStep(1)">Try Submitting Again</button>
+                    </div>
+                `;
+            }
+        }
+
+        function nextResponderStep(step) {
+            responderStep = step;
+            renderResponderWidget();
+        }
+
+        function submitResponderForm() {
+            responderStep = 3;
+            // Add new row to live sheets table simulation
+            sheetsRows.unshift({
+                id: "PF-" + Math.floor(100 + Math.random() * 900),
+                name: responderData.name || "Student User",
+                phone: `="${responderData.phone}"`,
+                roll: responderData.roll || "2024CS101",
+                time: "Just Now"
+            });
+            renderResponderWidget();
+        }
+
+        function renderSheetsWidget() {
+            const display = document.getElementById('showcaseDisplay');
+            let rowsHtml = sheetsRows.map(r => `
+                <tr>
+                    <td><strong>${r.id}</strong></td>
+                    <td>${r.name}</td>
+                    <td><code style="color:#0284c7;">${r.phone}</code></td>
+                    <td>${r.roll}</td>
+                    <td><span style="color:#10b981; font-weight:600;">${r.time}</span></td>
+                </tr>
+            `).join('');
+
+            display.innerHTML = `
+                <div class="sheets-widget">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                        <div style="font-weight:700; color:#047857; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            Google Sheets Live Stream (=IMPORTDATA)
+                        </div>
+                        <button class="builder-tool-btn" onclick="addSheetRow()">+ Add Test Submission</button>
+                    </div>
+
+                    <div class="sheets-formula-bar">
+                        <strong>fx</strong> =IMPORTDATA("https://princeform.onrender.com/api/export/sheet_token_8921")
+                    </div>
+
+                    <table class="sheets-table">
+                        <thead>
+                            <tr>
+                                <th>Submission ID</th>
+                                <th>Student Name</th>
+                                <th>Mobile Number (Formatted)</th>
+                                <th>Roll Number</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function addSheetRow() {
+            const names = ["Ananya Roy", "Vikram Singh", "Neha Gupta", "Karan Mehta"];
+            const rolls = ["2024IT112", "2024CE055", "2024EE042", "2024CS220"];
+            const phones = ["9812345678", "9876501234", "9911223344", "9765432109"];
+            const idx = Math.floor(Math.random() * names.length);
+
+            sheetsRows.unshift({
+                id: "PF-" + Math.floor(100 + Math.random() * 900),
+                name: names[idx],
+                phone: `="${phones[idx]}"`,
+                roll: rolls[idx],
+                time: "Just Now"
+            });
+
+            renderSheetsWidget();
+        }
+
+        // Initialize default showcase tab
+        renderBuilderWidget();
+
+        // Modal Handler for Documentation
+        const modalDocs = {
+            quickstart: {
+                title: "🚀 Quickstart Guide (2 Minutes)",
+                body: `
+                    <p style="color:#64748b; line-height:1.6; margin-bottom:16px;">Create your first validated form in 3 easy steps:</p>
+                    <ol style="margin-left:20px; color:#334155; line-height:1.8; margin-bottom:20px;">
+                        <li><strong>Sign up for free</strong> at <a href="/login#signup" style="color:#0077ff;">princeform.onrender.com/login</a></li>
+                        <li><strong>Drag & Drop fields</strong> like Student Roll No, Phone Regex, or Custom Dropdowns.</li>
+                        <li><strong>Share your public responder link</strong> or copy your <code>=IMPORTDATA()</code> Google Sheets formula!</li>
+                    </ol>
+                `
+            },
+            cheatsheet: {
+                title: "🧩 Validation Regex Cheatsheet",
+                body: `
+                    <p style="color:#64748b; margin-bottom:16px;">Copy & paste these verified regex rules directly into PrinceForm:</p>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:8px;">
+                            <strong>📱 Indian 10-Digit Mobile Number</strong>
+                            <code style="display:block; background:#0f172a; color:#38bdf8; padding:6px 10px; border-radius:6px; margin-top:4px;">^[6-9]\\d{9}$</code>
+                        </div>
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:8px;">
+                            <strong>🎓 University Roll Number (e.g. 2024CS101)</strong>
+                            <code style="display:block; background:#0f172a; color:#38bdf8; padding:6px 10px; border-radius:6px; margin-top:4px;">^20\\d{2}[A-Z]{2,4}\\d{3,4}$</code>
+                        </div>
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:8px;">
+                            <strong>✉️ Official College Email (.edu / .ac.in)</strong>
+                            <code style="display:block; background:#0f172a; color:#38bdf8; padding:6px 10px; border-radius:6px; margin-top:4px;">^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(edu|ac|edu\\.in|ac\\.in)$</code>
+                        </div>
+                    </div>
+                `
+            },
+            sheetssync: {
+                title: "📊 Google Sheets Live Sync Guide",
+                body: `
+                    <p style="color:#64748b; line-height:1.6; margin-bottom:16px;">How to link form responses directly to Google Sheets:</p>
+                    <ol style="margin-left:20px; color:#334155; line-height:1.8; margin-bottom:20px;">
+                        <li>Open any Google Sheet or Excel workbook.</li>
+                        <li>In cell <strong>A1</strong>, paste your tokenized URL formula:
+                        <code style="display:block; background:#f1f5f9; padding:8px; border-radius:6px; margin-top:6px; color:#0f172a;">=IMPORTDATA("https://princeform.onrender.com/api/export/YOUR_FORM_ID")</code></li>
+                        <li>Google Sheets will automatically populate and stream new responses in real time!</li>
+                    </ol>
+                `
+            }
+        };
+
+        function openModal(type) {
+            const data = modalDocs[type];
+            if (!data) return;
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3 style="font-family:'Outfit'; font-size:1.5rem; color:#0f172a; margin-bottom:16px;">${data.title}</h3>
+                ${data.body}
+            `;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (event.target === document.getElementById('modalOverlay')) {
+                closeModalDirect();
+            }
+        }
+
+        function closeModalDirect() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Copy GitHub Snippet
+        function copyGitSnippet() {
+            navigator.clipboard.writeText("git clone https://github.com/PrinceSanchela/PrinceForm.git");
+            const btn = document.querySelector('.copy-code-btn');
+            if (btn) {
+                btn.innerText = "✓ Copied!";
+                btn.style.color = "#10b981";
+                setTimeout(() => {
+                    btn.innerText = "📋 Copy";
+                    btn.style.color = "";
+                }, 2500);
+            }
+        }
+
+        // Handle Contact Form Submit via Real Backend API (/api/contact)
+        async function handleContactSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('contactSubmitBtn');
+            const statusBox = document.getElementById('contactStatusBox');
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const message = document.getElementById('contactMessage').value.trim();
+
+            if (!name || !email || !message) return;
+
+            btn.disabled = true;
+            btn.innerText = "Sending Message...";
+            statusBox.style.display = "none";
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message })
+                });
+
+                let data = {};
+                const contentType = response.headers.get("content-type");
+                if (contentType && contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    const text = await response.text();
+                    data = { detail: text || "Server processing error" };
+                }
+
+                if (response.ok) {
+                    btn.innerText = "✓ Message Sent!";
+                    btn.style.background = "#10b981";
+                    
+                    statusBox.style.display = "block";
+                    statusBox.style.background = "#d1fae5";
+                    statusBox.style.color = "#065f46";
+                    statusBox.style.border = "1px solid #6ee7b7";
+                    statusBox.innerHTML = `✓ Thank you <strong>${name}</strong>! Your message has been stored and emailed directly to <code>contact.princeform@gmail.com</code>.`;
+
+                    document.getElementById('contactName').value = "";
+                    document.getElementById('contactEmail').value = "";
+                    document.getElementById('contactMessage').value = "";
+
+                    setTimeout(() => {
+                        statusBox.style.opacity = "0";
+                        setTimeout(() => {
+                            statusBox.style.display = "none";
+                            statusBox.style.opacity = "1";
+                            btn.disabled = false;
+                            btn.innerText = "Send Message";
+                            btn.style.background = "";
+                        }, 400);
+                    }, 5000);
+                } else {
+                    statusBox.style.display = "block";
+                    statusBox.style.background = "#fee2e2";
+                    statusBox.style.color = "#991b1b";
+                    statusBox.style.border = "1px solid #fca5a5";
+                    statusBox.innerText = "❌ " + (data.detail || "Failed to send message. Please try again.");
+
+                    btn.disabled = false;
+                    btn.innerText = "Send Message";
+                }
+            } catch (err) {
+                console.error("Contact submission error:", err);
+                statusBox.style.display = "block";
+                statusBox.style.background = "#fee2e2";
+                statusBox.style.color = "#991b1b";
+                statusBox.style.border = "1px solid #fca5a5";
+                statusBox.innerText = "❌ Network connection error. Please try again.";
+
+                btn.disabled = false;
+                btn.innerText = "Send Message";
+            }
+        }
+    </script>
+</body>
+</html>
