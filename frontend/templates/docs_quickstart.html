@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quickstart Guide | PrinceForm Documentation</title>
+    <meta name="description" content="Step-by-step quickstart guide to building your first validated web form and sharing responder links in under 2 minutes.">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
+    <style>
+        :root {
+            --primary: #0077ff;
+            --primary-hover: #005ce6;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 24px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #0f172a;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .brand img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .docs-layout {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 36px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 868px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar-nav {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background: #e0f2fe;
+            color: var(--primary);
+        }
+
+        .docs-content-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 4vw, 48px);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 12px;
+            letter-spacing: -0.8px;
+        }
+
+        .doc-lead {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-top: 36px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p, li {
+            font-size: 0.96rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        ol, ul {
+            padding-left: 22px;
+            margin-bottom: 24px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .step-box {
+            background: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <img src="/static/logo.png" alt="PrinceForm Logo">
+                <span>PrinceForm Docs</span>
+            </a>
+            <a href="/" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem;">← Back to Main Platform</a>
+        </div>
+    </nav>
+
+    <div class="docs-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar-nav">
+            <div class="sidebar-title">Documentation Hub</div>
+            <ul class="sidebar-menu">
+                <li><a href="/documentation" class="sidebar-link">📖 Master Overview</a></li>
+                <li><a href="/docs/quickstart" class="sidebar-link active">🚀 Quickstart Guide</a></li>
+                <li><a href="/docs/validation" class="sidebar-link">🧩 Validation & Regex</a></li>
+                <li><a href="/docs/sheets-sync" class="sidebar-link">📊 Google Sheets Sync</a></li>
+                <li><a href="/docs/security" class="sidebar-link">🔒 Security & Privacy</a></li>
+                <li><a href="/docs/hosting" class="sidebar-link">⚙️ Self-Hosting & API</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content-card">
+            <h1>🚀 Quickstart Guide</h1>
+            <p class="doc-lead">
+                Build your first validated form, set regex rules, and publish public responder links in under 2 minutes.
+            </p>
+
+            <div class="step-box">
+                <h2><span class="step-num">STEP 1</span> Create Your Free Account</h2>
+                <p>
+                    Visit <a href="/login#signup" style="color: #0077ff; font-weight: 700;">princeform.onrender.com/login#signup</a> to register your creator account. PrinceForm is 100% free with no response caps or paywalled features.
+                </p>
+            </div>
+
+            <div class="step-box">
+                <h2><span class="step-num">STEP 2</span> Open Creator Workspace</h2>
+                <p>
+                    Click <strong>"+ Create New Form"</strong> on your dashboard. Give your form a title, description, and custom header branding.
+                </p>
+            </div>
+
+            <div class="step-box">
+                <h2><span class="step-num">STEP 3</span> Add Validated Questions</h2>
+                <p>
+                    Drag and drop question fields into your canvas. Select a field (e.g. <em>Mobile Number</em>) and apply validation presets like <strong>Indian 10-Digit Phone Regex</strong> (<code>^[6-9]\d{9}$</code>) or <strong>University Roll Number Regex</strong>.
+                </p>
+            </div>
+
+            <div class="step-box">
+                <h2><span class="step-num">STEP 4</span> Share Responder Link & Track Data</h2>
+                <p>
+                    Click <strong>"Publish & Share"</strong> to get your public responder link (<code>https://princeform.onrender.com/form/YOUR_FORM_ID</code>). Responses update live in your dashboard table and synced Google Sheets!
+                </p>
+            </div>
+
+            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+                <a href="/documentation" class="sidebar-link">← Master Overview</a>
+                <a href="/docs/validation" class="btn-primary">Next: Validation Manual →</a>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation & Regex Manual | PrinceForm Documentation</title>
+    <meta name="description" content="Comprehensive regular expression pattern catalog, input masking rules, and custom error guidance manual for PrinceForm.">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
+    <style>
+        :root {
+            --primary: #0077ff;
+            --primary-hover: #005ce6;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 24px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #0f172a;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .brand img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .docs-layout {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 36px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 868px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar-nav {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background: #e0f2fe;
+            color: var(--primary);
+        }
+
+        .docs-content-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 4vw, 48px);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 12px;
+            letter-spacing: -0.8px;
+        }
+
+        .doc-lead {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-top: 36px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p, li {
+            font-size: 0.96rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+
+        .regex-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .regex-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .regex-badge {
+            background: #d1fae5;
+            color: #047857;
+            padding: 3px 10px;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <img src="/static/logo.png" alt="PrinceForm Logo">
+                <span>PrinceForm Docs</span>
+            </a>
+            <a href="/" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem;">← Back to Main Platform</a>
+        </div>
+    </nav>
+
+    <div class="docs-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar-nav">
+            <div class="sidebar-title">Documentation Hub</div>
+            <ul class="sidebar-menu">
+                <li><a href="/documentation" class="sidebar-link">📖 Master Overview</a></li>
+                <li><a href="/docs/quickstart" class="sidebar-link">🚀 Quickstart Guide</a></li>
+                <li><a href="/docs/validation" class="sidebar-link active">🧩 Validation & Regex</a></li>
+                <li><a href="/docs/sheets-sync" class="sidebar-link">📊 Google Sheets Sync</a></li>
+                <li><a href="/docs/security" class="sidebar-link">🔒 Security & Privacy</a></li>
+                <li><a href="/docs/hosting" class="sidebar-link">⚙️ Self-Hosting & API</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content-card">
+            <h1>🧩 Validation & Regex Pattern Manual</h1>
+            <p class="doc-lead">
+                Explore ready-to-use Regular Expression rules for student mobile numbers, university roll numbers, educational email domains, and Indian postal codes.
+            </p>
+
+            <div class="regex-card">
+                <div class="regex-title">
+                    <span>📱 Indian 10-Digit Mobile Number</span>
+                    <span class="regex-badge">Verified Pattern</span>
+                </div>
+                <p>Restricts responses to valid 10-digit Indian mobile numbers starting with 6, 7, 8, or 9.</p>
+                <code>^[6-9]\d{9}$</code>
+            </div>
+
+            <div class="regex-card">
+                <div class="regex-title">
+                    <span>🎓 University Roll Number (e.g. 2024CS101)</span>
+                    <span class="regex-badge">Student Format</span>
+                </div>
+                <p>Enforces year prefix (2020-2029), department letters (CS, EC, ME), and roll digits.</p>
+                <code>^20\d{2}[A-Z]{2,4}\d{3,4}$</code>
+            </div>
+
+            <div class="regex-card">
+                <div class="regex-title">
+                    <span>✉️ Official Educational Email (.edu / .ac.in)</span>
+                    <span class="regex-badge">College Domain</span>
+                </div>
+                <p>Blocks personal Gmail/Yahoo domains, allowing only verified college email addresses.</p>
+                <code>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$</code>
+            </div>
+
+            <div class="regex-card">
+                <div class="regex-title">
+                    <span>🪪 Aadhaar Card Number</span>
+                    <span class="regex-badge">National Identity</span>
+                </div>
+                <p>Validates 12-digit Indian national identity numbers with optional spaces.</p>
+                <code>^\d{4}\s?\d{4}\s?\d{4}$</code>
+            </div>
+
+            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+                <a href="/docs/quickstart" class="sidebar-link">← Quickstart Guide</a>
+                <a href="/docs/sheets-sync" class="btn-primary">Next: Google Sheets Sync →</a>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

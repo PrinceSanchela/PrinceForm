@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation & Complete User Guide | PrinceForm</title>
+    <meta name="description" content="Masterclass documentation and developer guide for PrinceForm — real-time input validation, Google Sheets live sync, security specs, and self-hosting instructions.">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
+    <style>
+        :root {
+            --primary-color: #0077ff;
+            --primary-hover: #005ce6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --border-radius: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(at 0% 0%, #e0f2fe 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, #e0e7ff 0px, transparent 50%),
+                        #f8fafc;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 1040px;
+            padding: 24px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .brand-logo-img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0, 119, 255, 0.2));
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .back-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .back-btn:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            padding: 0 24px 64px 24px;
+            box-sizing: border-box;
+        }
+
+        .doc-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 48px;
+            box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.06);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.75rem;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-top: 40px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        p, li {
+            font-size: 0.98rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        ul, ol {
+            padding-left: 22px;
+            margin-bottom: 22px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: #f1f5f9;
+            color: #0284c7;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+
+        .code-block {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            margin: 14px 0 24px 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            line-height: 1.6;
+        }
+
+        .regex-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px 0;
+            font-size: 0.92rem;
+        }
+
+        .regex-table th {
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .regex-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .regex-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .info-box {
+            background-color: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin: 24px 0;
+            color: #1e40af;
+        }
+
+        .info-box strong {
+            color: #1e3a8a;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <a href="/" class="brand">
+            <img src="/static/logo.png" alt="PrinceForm Logo" class="brand-logo-img">
+            <span class="brand-name">PrinceForm</span>
+        </a>
+        <a href="/" class="back-btn">← Back to Home</a>
+    </header>
+
+    <div class="container">
+        <article class="doc-card">
+            <h1>Masterclass Documentation & User Guide</h1>
+            <div class="subtitle">
+                Comprehensive architecture overview, validation engine specifications, Google Sheets live sync guide, and developer manual for <strong>PrinceForm</strong> (Hosted live at <code>princeform.onrender.com</code>).
+            </div>
+
+            <h2>🚀 Chapter 1: Architecture & Overview</h2>
+            <p>
+                <strong>PrinceForm</strong> is a modern web application designed to upgrade standard form collection workflows. Standard Google Forms accept unverified, incomplete, or gibberish input, resulting in corrupted datasets. PrinceForm introduces a client-side and server-side real-time validation layer, ensuring 100% verified, clean data is collected before responses enter your spreadsheet or database.
+            </p>
+            <ul>
+                <li><strong>Backend Framework:</strong> Python FastAPI (Asynchronous ASGI Architecture).</li>
+                <li><strong>Database Engine:</strong> MongoDB (Async Motor driver) with compound indexing & automated TTL data pruning.</li>
+                <li><strong>Frontend Engine:</strong> Semantic HTML5 templates, Vanilla JavaScript HTML5 Drag & Drop engine, and Vanilla CSS3 glassmorphism design system.</li>
+                <li><strong>Production Host:</strong> Render Cloud PaaS (<code>princeform.onrender.com</code>).</li>
+            </ul>
+
+            <h2>🛠️ Chapter 2: Visual Form Builder Canvas</h2>
+            <p>
+                The form builder interface features a split-screen canvas equipped with a collapsible toolbox sidebar and sticky live smartphone preview panel:
+            </p>
+            <ol>
+                <li><strong>Question Types:</strong> Add Short Text, Long Paragraph, Dropdowns, Choice lists, Date Pickers, and File Upload zones.</li>
+                <li><strong>Required Toggles:</strong> Mark individual fields as required or optional.</li>
+                <li><strong>Custom Branding:</strong> Upload custom logo assets and header banners, or choose custom accent color schemes.</li>
+                <li><strong>Form Security Rules:</strong> Configure response submission limits, schedule automated closing dates, or restrict access with custom authentication passwords.</li>
+            </ol>
+
+            <h2>🧩 Chapter 3: Real-Time Input Validation Engine</h2>
+            <p>
+                PrinceForm evaluates user input dynamically in the browser as respondents type. Below is the official catalog of ready-to-use Regular Expression (Regex) validation rules:
+            </p>
+
+            <table class="regex-table">
+                <thead>
+                    <tr>
+                        <th>Validation Type</th>
+                        <th>Regex Pattern</th>
+                        <th>Description & Format</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Indian Mobile Number</strong></td>
+                        <td><code>^[6-9]\d{9}$</code></td>
+                        <td>Exactly 10 digits starting with 6, 7, 8, or 9 (e.g. <code>9876543210</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>University Roll Number</strong></td>
+                        <td><code>^20\d{2}[A-Z]{2,4}\d{3,4}$</code></td>
+                        <td>Student enrollment formats (e.g. <code>2024CS101</code>, <code>2026TECH088</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Educational Email Domain</strong></td>
+                        <td><code>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$</code></td>
+                        <td>Restricts responses to official student/faculty emails (<code>.edu</code>, <code>.ac.in</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Aadhaar Card Number</strong></td>
+                        <td><code>^\d{4}\s?\d{4}\s?\d{4}$</code></td>
+                        <td>12-digit Indian national identity format (e.g. <code>1234 5678 9012</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Indian Postal PIN Code</strong></td>
+                        <td><code>^[1-9][0-9]{5}$</code></td>
+                        <td>6-digit Indian postal code starting with digits 1-9 (e.g. <code>380001</code>).</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📊 Chapter 4: Google Sheets Live Sync (=IMPORTDATA)</h2>
+            <p>
+                PrinceForm generates tokenized formula endpoints to stream live form submissions directly into Google Sheets or Microsoft Excel without requiring write-access OAuth credentials:
+            </p>
+            <div class="code-block">
+                =IMPORTDATA("https://princeform.onrender.com/api/export/YOUR_FORM_ID")
+            </div>
+
+            <div class="info-box">
+                <strong>🔒 Excel & Google Sheets Truncation Protection:</strong><br>
+                Standard CSV exports strip leading zeroes from mobile numbers (turning <code>09876543210</code> into <code>9876543210</code>) or convert 10-digit numbers into scientific notation (e.g. <code>9.87E+09</code>). PrinceForm automatically formats phone numbers and numerical codes as Excel text formulas (<code>="9876543210"</code>) and prefixes a UTF-8 BOM byte sequence (<code>\ufeff</code>) to preserve zero-truncation integrity across all spreadsheet platforms.
+            </div>
+
+            <h2>🔒 Chapter 5: Security, Hashing & OWASP Compliance</h2>
+            <p>
+                PrinceForm enforces enterprise-grade security practices to safeguard creator credentials and responder data:
+            </p>
+            <ul>
+                <li><strong>Password Hashing:</strong> User passwords are encrypted with PBKDF2 cryptographic salting and key derivation algorithms.</li>
+                <li><strong>Session Token Protection:</strong> Authenticated sessions use SHA-256 token hashes stored in MongoDB, served over <code>HttpOnly</code>, <code>SameSite=Lax</code>, and <code>Secure</code> HTTPS cookie flags.</li>
+                <li><strong>Brute-Force Lockout Defense:</strong> Accounts are locked for 15 minutes after 5 consecutive failed login attempts.</li>
+                <li><strong>Automated Data Pruning:</strong> Expired session tokens and password verification OTP codes are pruned automatically via MongoDB Time-To-Live (TTL) indexes.</li>
+                <li><strong>OWASP Security Headers:</strong> Every HTTP response includes strict Content-Security-Policy (CSP), HSTS, X-Frame-Options (DENY), and X-Content-Type-Options (nosniff) headers.</li>
+            </ul>
+
+            <h2>⚙️ Chapter 6: Self-Hosting & Installation Manual</h2>
+            <p>
+                Follow these terminal commands to run PrinceForm locally on your machine or private cloud server:
+            </p>
+            <div class="code-block">
+                # 1. Clone repository<br>
+                git clone https://github.com/PrinceSanchela/PrinceForm.git<br>
+                cd "Prince Form"<br><br>
+                # 2. Create virtual environment & install dependencies<br>
+                python -m venv .venv<br>
+                .venv\Scripts\activate  # On Linux/macOS: source .venv/bin/activate<br>
+                pip install -r requirements.txt<br><br>
+                # 3. Bootstrap application server<br>
+                python run.py
+            </div>
+
+            <h2>📡 Chapter 7: API Endpoints Reference</h2>
+            <table class="regex-table">
+                <thead>
+                    <tr>
+                        <th>HTTP Method</th>
+                        <th>Endpoint Path</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/health</code></td>
+                        <td>Server health & uptime ping JSON status.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/forms</code></td>
+                        <td>Fetch list of forms owned by authenticated creator.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/forms/{form_id}</code></td>
+                        <td>Fetch single form schema & question configuration.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/export/{form_id}</code></td>
+                        <td>Stream live CSV response data formatted for <code>=IMPORTDATA()</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST</code></td>
+                        <td><code>/api/forms/{form_id}/submit</code></td>
+                        <td>Submit & validate form response data.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </article>
+
+        <div class="footer-note">
+            © 2026 PrinceForm • Hosted Live at <a href="https://princeform.onrender.com" target="_blank" style="color: #0284c7; text-decoration: none; font-weight: 600;">princeform.onrender.com</a>
+        </div>
+    </div>
+
+</body>
+</html>
