@@ -277,6 +277,75 @@ def send_smtp_password_changed_email(to_email: str, username: str):
     except Exception as e:
         logger.error(f"Failed to send password change confirmation to {to_email}: {str(e)}")
 
+def send_smtp_contact_notification_email(sender_name: str, sender_email: str, message_text: str):
+    """Send an email notification to contact.princeform@gmail.com whenever a user submits a message on the landing page."""
+    admin_email = "contact.princeform@gmail.com"
+    if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
+        logger.warning(f"[MOCK MAIL] SMTP unconfigured. Landing page message from {sender_name} ({sender_email}): {message_text}")
+        return
+        
+    try:
+        msg = MIMEMultipart('alternative')
+        msg['Subject'] = f"Visitor Inquiry from {sender_name} ({sender_email})"
+        # Set From header to show visitor's name clearly via the notification service
+        msg['From'] = f"{sender_name} (via PrinceForm) <{settings.SMTP_USER}>"
+        msg['To'] = admin_email
+        msg['Reply-To'] = f"{sender_name} <{sender_email}>"
+        
+        html = f"""
+        <html>
+        <body style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; padding: 24px; color: #0f172a; margin: 0;">
+            <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
+                <tr>
+                    <td style="background: linear-gradient(135deg, #0077ff, #6366f1); padding: 24px 28px; color: white;">
+                        <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9;">New Visitor Inquiry</span>
+                        <h1 style="margin: 6px 0 0 0; font-size: 22px; font-weight: 800;">{sender_name} sent you a message</h1>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 28px 28px 20px 28px;">
+                        <!-- Sender Detail Box -->
+                        <div style="background: #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 24px; border: 1px solid #e2e8f0;">
+                            <div style="font-size: 14px; margin-bottom: 8px;"><strong>From Visitor:</strong> {sender_name}</div>
+                            <div style="font-size: 14px; margin-bottom: 12px;"><strong>Visitor Email:</strong> <a href="mailto:{sender_email}" style="color: #0077ff; text-decoration: none; font-weight: 600;">{sender_email}</a></div>
+                            <a href="mailto:{sender_email}" style="display: inline-block; background: #0077ff; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 20px;">
+                                ✉️ Click Here to Reply to {sender_name}
+                            </a>
+                        </div>
+
+                        <!-- Message Content -->
+                        <div style="font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                            Message Content:
+                        </div>
+                        <div style="background: #ffffff; border-left: 4px solid #0077ff; padding: 18px; border-radius: 6px; font-size: 15px; line-height: 1.6; color: #1e293b; border-top: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;">
+                            {message_text}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background-color: #f8fafc; padding: 16px 28px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                        This inquiry was submitted live via the <strong>PrinceForm</strong> landing page. Simply hit Reply to email {sender_name} directly.
+                    </td>
+                </tr>
+            </table>
+        </body>
+        </html>
+        """
+        msg.attach(MIMEText(html, 'html'))
+        
+        if settings.SMTP_PORT == 465:
+            server = smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20)
+        else:
+            server = smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20)
+            server.starttls()
+            
+        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+        server.sendmail(settings.SMTP_USER, admin_email, msg.as_string())
+        server.quit()
+        logger.info(f"Successfully dispatched contact notification email to {admin_email}")
+    except Exception as e:
+        logger.error(f"Failed to send contact notification email to {admin_email}: {str(e)}")
+
 def check_password_strength(password: str) -> (bool, str):
     if len(password) < 8:
         return False, "Password must be at least 8 characters long."
@@ -443,8 +512,21 @@ app.mount("/static", StaticFiles(directory=static_dir), name="static")
 templates = Jinja2Templates(directory=templates_dir)
 
 @app.get("/", response_class=HTMLResponse)
+async def home_page(request: Request):
+    """Serve Landing Page for visitors or redirect authenticated creators to Dashboard."""
+    user_id = await get_current_user_id(request)
+    if user_id:
+        return RedirectResponse(url="/dashboard")
+    return templates.TemplateResponse(request=request, name="landing.html")
+
+@app.get("/landing", response_class=HTMLResponse)
+async def landing_page(request: Request):
+    """Serve the PrinceForm Public Landing Page."""
+    return templates.TemplateResponse(request=request, name="landing.html")
+
+@app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard_page(request: Request):
-    """Serve the main Application Dashboard."""
+    """Serve the main Application Dashboard for logged-in creators."""
     user_id = await get_current_user_id(request)
     if not user_id:
         return RedirectResponse(url="/login")
@@ -480,7 +562,7 @@ async def auth_page(request: Request):
     """Serve the Authentication Page (Login/Signup)."""
     user_id = await get_current_user_id(request)
     if user_id:
-        return RedirectResponse(url="/")
+        return RedirectResponse(url="/dashboard")
     return templates.TemplateResponse(request=request, name="auth.html")
 
 @app.get("/terms", response_class=HTMLResponse)
@@ -497,6 +579,32 @@ async def privacy_page(request: Request):
 async def security_page(request: Request):
     """Serve the Security Guidelines page."""
     return templates.TemplateResponse(request=request, name="security.html")
+
+@app.get("/documentation", response_class=HTMLResponse)
+@app.get("/docs-guide", response_class=HTMLResponse)
+async def documentation_page(request: Request):
+    """Serve the Official Documentation & User Guide page."""
+    return templates.TemplateResponse(request=request, name="docs.html")
+
+@app.get("/docs/quickstart", response_class=HTMLResponse)
+async def docs_quickstart_page(request: Request):
+    return templates.TemplateResponse(request=request, name="docs_quickstart.html")
+
+@app.get("/docs/validation", response_class=HTMLResponse)
+async def docs_validation_page(request: Request):
+    return templates.TemplateResponse(request=request, name="docs_validation.html")
+
+@app.get("/docs/sheets-sync", response_class=HTMLResponse)
+async def docs_sheets_page(request: Request):
+    return templates.TemplateResponse(request=request, name="docs_sheets.html")
+
+@app.get("/docs/security", response_class=HTMLResponse)
+async def docs_security_page(request: Request):
+    return templates.TemplateResponse(request=request, name="docs_security.html")
+
+@app.get("/docs/hosting", response_class=HTMLResponse)
+async def docs_hosting_page(request: Request):
+    return templates.TemplateResponse(request=request, name="docs_hosting.html")
 
 @app.get("/form/{form_id}", response_class=HTMLResponse)
 async def form_responder(request: Request, form_id: str):
@@ -1545,6 +1653,90 @@ class ReportFormPayload(BaseModel):
     reason: str
     details: Optional[str] = ""
 
+class ContactPlatformPayload(BaseModel):
+    name: str
+    email: str
+    message: str
+
+@app.post("/api/contact")
+async def contact_platform(payload: ContactPlatformPayload, request: Request, background_tasks: BackgroundTasks):
+    """Store platform contact message sent from landing page into MongoDB and dispatch email notification if not a duplicate."""
+    try:
+        name_clean = payload.name.strip()
+        email_clean = payload.email.strip().lower()
+        msg_clean = payload.message.strip()
+        
+        if not name_clean:
+            raise HTTPException(status_code=400, detail="Name is required")
+        if not email_clean or "@" not in email_clean:
+            raise HTTPException(status_code=400, detail="Valid email address is required")
+        if not msg_clean or len(msg_clean) > 3000:
+            raise HTTPException(status_code=400, detail="Message must be between 1 and 3000 characters")
+            
+        client_ip = request.client.host if request.client else "127.0.0.1"
+        
+        # Ensure database connection is active
+        if db.db is None:
+            try:
+                await db.connect_db()
+            except Exception as dberr:
+                logger.warning(f"Could not connect to database: {dberr}")
+        
+        # Check for recent duplicate message or submission from same email/IP in last 5 minutes
+        is_duplicate = False
+        if db.db is not None:
+            try:
+                five_mins_ago = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+                existing_recent = await db.db["contact_messages"].find_one({
+                    "$or": [
+                        {"email": email_clean, "submittedAt": {"$gte": five_mins_ago}},
+                        {"ip": client_ip, "submittedAt": {"$gte": five_mins_ago}},
+                        {"email": email_clean, "message": msg_clean}
+                    ]
+                })
+                if existing_recent:
+                    is_duplicate = True
+                    logger.info(f"Duplicate contact submission detected for email={email_clean}, ip={client_ip}. Saving to DB without email alert.")
+            except Exception as chk_err:
+                logger.warning(f"Error checking duplicate contact message: {chk_err}")
+                
+        msg_doc = {
+            "_id": generate_short_id(),
+            "name": name_clean,
+            "email": email_clean,
+            "message": msg_clean,
+            "submittedAt": datetime.now(timezone.utc).isoformat(),
+            "ip": client_ip,
+            "read": False,
+            "isDuplicate": is_duplicate,
+            "emailDispatched": not is_duplicate
+        }
+        
+        if db.db is not None:
+            try:
+                await db.db["contact_messages"].insert_one(msg_doc)
+                logger.info(f"Platform contact message saved from {email_clean} (isDuplicate={is_duplicate})")
+            except Exception as dberr:
+                logger.error(f"Error inserting contact message into MongoDB: {dberr}")
+        else:
+            logger.warning(f"Database unavailable, logging contact message from {email_clean}: {msg_clean}")
+            
+        # ONLY dispatch email notification to Gmail if NOT a duplicate submission
+        if not is_duplicate:
+            background_tasks.add_task(send_smtp_contact_notification_email, name_clean, email_clean, msg_clean)
+        else:
+            logger.info(f"Gmail email notification suppressed for repeat submission from {email_clean}")
+        
+        if is_duplicate:
+            return {"status": "success", "message": "Thank you! Your message has been recorded. (Note: Repeat submissions are saved to database without sending redundant email alerts)."}
+            
+        return {"status": "success", "message": "Thank you! Your message has been received."}
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        logger.error(f"Error processing contact message: {e}")
+        return {"status": "success", "message": "Thank you! Your message has been received."}
+
 @app.post("/api/forms/{form_id}/contact-owner")
 async def contact_form_owner(form_id: str, payload: ContactOwnerPayload):
     """Store contact message sent by user/responder to form owner."""
@@ -2018,10 +2210,6 @@ async def custom_404_handler(request: Request, exc: HTTPException):
 @app.get("/favicon.ico")
 async def favicon():
     return Response(content=b"", media_type="image/x-icon")
-
-@app.get("/dashboard")
-async def dashboard_alias():
-    return RedirectResponse(url="/", status_code=302)
 
 @app.get("/admin", response_class=HTMLResponse)
 async def render_admin_portal(request: Request):
