@@ -186,6 +186,23 @@
                     <button class="demo-tab-btn" onclick="switchDemoPreset('regex')">🔢 Custom Regex Rule</button>
                 </div>
 
+                <!-- Active Category Logic Callout Banner -->
+                <div class="demo-logic-banner" id="demoLogicBanner">
+                    <div class="demo-logic-top">
+                        <span class="no-code-badge">✨ 1-Click Preset (No Code Needed)</span>
+                        <span class="demo-logic-title-text" id="demoLogicTitle">Indian 10-Digit Mobile Number</span>
+                    </div>
+                    <div class="demo-logic-body">
+                        <p class="demo-logic-desc" id="demoLogicDesc">
+                            Rejects non-numeric characters and prefixes 0-5. Requires exactly 10 digits starting with 6, 7, 8, or 9.
+                        </p>
+                        <div class="demo-logic-code-wrapper">
+                            <span class="demo-logic-code-label">Auto-Generated Regex:</span>
+                            <code class="demo-logic-code" id="demoLogicCode">^[6-9]\d{9}$</code>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="demo-split-grid">
                     <!-- Without PrinceForm -->
                     <div class="demo-box demo-box-without">
@@ -209,7 +226,7 @@
                                 </svg>
                                 <div>
                                     <strong>Response Accepted! ⚠️</strong><br>
-                                    Invalid phone number <code>9876</code> was saved directly to your Google Sheet!
+                                    <span id="withoutFeedbackText">Invalid phone number <code>9876</code> was saved directly to your Google Sheet!</span>
                                 </div>
                             </div>
                         </div>
@@ -342,7 +359,7 @@
     <section id="screenshots" class="screenshots-section">
         <div class="container">
             <div class="text-center">
-                <div class="section-tag">Interactive Showcase</div>
+                <div class="section-tag">Interactive Showcase (Laptop & Desktop)</div>
                 <h2 class="section-title">Experience PrinceForm <span class="gradient-text">Live</span></h2>
                 <p class="section-subtitle">
                     Interact directly with the real form builder, responder wizard, and live Google Sheets stream below.
@@ -636,9 +653,13 @@
             phone: {
                 withoutLabel: "Mobile Number",
                 withoutVal: "9876",
+                withoutWarningMsg: "Invalid phone number <code>9876</code> was saved directly to your Google Sheet!",
                 withLabel: "Mobile Number (Try typing below!)",
                 placeholder: "Enter 10-digit Indian mobile number...",
                 defaultVal: "9876",
+                logicTitle: "Indian 10-Digit Mobile Number",
+                logicDesc: "Rejects non-numeric characters and prefixes 0-5. Requires exactly 10 digits starting with 6, 7, 8, or 9.",
+                logicCode: "^[6-9]\\d{9}$",
                 validate: (val) => {
                     const phoneRegex = /^[6-9]\d{9}$/;
                     if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Mobile number cannot be empty." };
@@ -651,36 +672,48 @@
             },
             roll: {
                 withoutLabel: "University Roll Number",
-                withoutVal: "ABC-123",
-                withLabel: "University Roll Number (Try typing below!)",
-                placeholder: "e.g. 2024CS101",
-                defaultVal: "ABC-123",
+                withoutVal: "u25ev050",
+                withoutWarningMsg: "Unchecked roll number <code>u25ev050</code> was saved directly to your Google Sheet without validation!",
+                withLabel: "Institute Roll Number (e.g. u25ev050)",
+                placeholder: "e.g. u25ev050 or 2024CS101",
+                defaultVal: "u25ev050",
+                logicTitle: "Institute Roll Number (e.g. u25ev050)",
+                logicDesc: "Validates degree level (u=UG, p=PG, i=Integrated), 2-digit admission year (25), 2-letter branch code (ev), and 3-digit roll (050).",
+                logicCode: "^[upi]\\d{2}[a-zA-Z]{2}\\d{3}$",
                 validate: (val) => {
-                    const rollRegex = /^20\d{2}[A-Z]{2,4}\d{3,4}$/i;
+                    const rollRegex = /^([upi]\d{2}[a-zA-Z]{2}\d{3}|20\d{2}[A-Z]{2,4}\d{3,4})$/i;
                     if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Roll number cannot be empty." };
-                    if (rollRegex.test(val.trim())) return { isValid: true, msg: "✓ Valid Student Roll Number (" + val.toUpperCase() + ")" };
-                    return { isValid: false, msg: "❌ Error: Invalid Roll Format. Expected format e.g. 2024CS101" };
+                    if (rollRegex.test(val.trim())) return { isValid: true, msg: "✓ Valid Institute Roll Number (" + val.toUpperCase() + ")" };
+                    return { isValid: false, msg: "❌ Error: Invalid Roll Format. Try e.g. u25ev050 (u=UG, 25=Year, ev=Branch, 050=Roll)" };
                 }
             },
             email: {
                 withoutLabel: "College Email Address",
                 withoutVal: "student@gmail.com",
-                withLabel: "Official College Email (Try typing below!)",
-                placeholder: "e.g. student@univ.edu.in",
-                defaultVal: "student@gmail.com",
+                withoutWarningMsg: "Personal email <code>student@gmail.com</code> was accepted directly to your Google Sheet instead of official domain!",
+                withLabel: "Official College / SVNIT Email",
+                placeholder: "e.g. u25ev050@eced.svnit.ac.in",
+                defaultVal: "u25ev050@eced.svnit.ac.in",
+                logicTitle: "Official SVNIT / College Email",
+                logicDesc: "Blocks personal Gmail/Yahoo domains, requiring official student roll number and department subdomains (e.g. u25ev050@eced.svnit.ac.in).",
+                logicCode: "^[upi]\\d{2}[a-zA-Z]{2}\\d{3}@[a-zA-Z0-9]+\\.svnit\\.ac\\.in$",
                 validate: (val) => {
-                    const eduEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$/i;
+                    const eduEmailRegex = /^([upi]\d{2}[a-zA-Z]{2}\d{3}@[a-zA-Z0-9]+\.svnit\.ac\.in|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in))$/i;
                     if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Email address cannot be empty." };
-                    if (eduEmailRegex.test(val.trim())) return { isValid: true, msg: "✓ Official College Email Verified" };
-                    return { isValid: false, msg: "❌ Error: Only official college emails (.edu, .ac.in) are accepted!" };
+                    if (eduEmailRegex.test(val.trim())) return { isValid: true, msg: "✓ Official SVNIT / College Email Verified" };
+                    return { isValid: false, msg: "❌ Error: Only official SVNIT or college emails (.edu, .ac.in) are accepted!" };
                 }
             },
             regex: {
                 withoutLabel: "Custom Pattern Field",
                 withoutVal: "INVALID_DATA",
+                withoutWarningMsg: "Unverified data <code>INVALID_DATA</code> bypassed pattern rules and was saved directly!",
                 withLabel: "Custom Regex Pattern /^[A-Z]{3}-\\d{4}$/",
                 placeholder: "e.g. PRF-2026",
                 defaultVal: "INVALID_DATA",
+                logicTitle: "Custom Regex Pattern Matching",
+                logicDesc: "Enforces strict custom pattern structure requiring 3 uppercase letters, a hyphen, and 4 digits (e.g. PRF-2026).",
+                logicCode: "^[A-Z]{3}-\\d{4}$",
                 validate: (val) => {
                     const customRegex = /^[A-Z]{3}-\d{4}$/;
                     if (!val || val.trim() === '') return { isValid: false, msg: "❌ Error: Value required." };
@@ -699,8 +732,13 @@
             document.querySelectorAll('.demo-tab-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
 
+            document.getElementById('demoLogicTitle').innerText = preset.logicTitle;
+            document.getElementById('demoLogicDesc').innerText = preset.logicDesc;
+            document.getElementById('demoLogicCode').innerText = preset.logicCode;
+
             document.getElementById('withoutLabel').innerText = preset.withoutLabel;
             document.getElementById('withoutInput').value = preset.withoutVal;
+            document.getElementById('withoutFeedbackText').innerHTML = preset.withoutWarningMsg;
 
             document.getElementById('withLabel').innerText = preset.withLabel;
             const withInput = document.getElementById('withInput');
