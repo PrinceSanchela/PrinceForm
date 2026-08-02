@@ -28,12 +28,9 @@
 <!-- Banner -->
 ## 🖼️ Banner
 
-```
-┌───────────────────────────────────────────────────────────────────────────────────────────────────┐
-│  ✨ PRINCEFORM v3.5 — 1-CLICK NO-CODE VALIDATION & REAL-TIME GOOGLE SHEETS SYNC                 │
-│  [ 📱 Mobile Numbers ]  [ 🎓 Roll No: u25ev050 ]  [ ✉️ SVNIT Email: u25ev050@eced.svnit.ac.in ]     │
-└───────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+<div align="center">
+  <img src="frontend/static/princeform_banner.png" alt="PrinceForm Official Cover Poster Banner" width="100%" />
+</div>
 
 > **Live Platform URL**: [https://princeform.onrender.com](https://princeform.onrender.com)
 
