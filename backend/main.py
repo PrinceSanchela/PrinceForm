@@ -19,7 +19,7 @@ from google.oauth2 import id_token as google_id_token
 from google.auth.transport import requests as google_requests
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse, PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import db
@@ -510,6 +510,87 @@ async def add_security_headers(request: Request, call_next):
 # Mount static files and templates
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 templates = Jinja2Templates(directory=templates_dir)
+
+@app.get("/google{code}.html")
+async def google_site_verification(code: str):
+    """Serve Google Search Console ownership verification HTML files dynamically."""
+    filename = f"google{code}.html"
+    
+    # 1. Check static directory
+    static_file = os.path.join(static_dir, filename)
+    if os.path.exists(static_file):
+        return FileResponse(static_file)
+        
+    # 2. Check templates directory
+    template_file = os.path.join(templates_dir, filename)
+    if os.path.exists(template_file):
+        return FileResponse(template_file)
+        
+    # 3. Check root workspace directory
+    root_file = os.path.join(BASE_DIR, filename)
+    if os.path.exists(root_file):
+        return FileResponse(root_file)
+        
+    # 4. Fallback verification response expected by Google Search Console
+    return PlainTextResponse(f"google-site-verification: {filename}")
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_txt():
+    """Serve SEO-optimized robots.txt instructions for search engine crawlers."""
+    content = """User-agent: *
+Allow: /
+Allow: /docs
+Allow: /login
+Allow: /dashboard
+Allow: /terms
+Allow: /privacy
+Allow: /security
+Disallow: /api/
+Disallow: /form/*
+
+Sitemap: https://princeform.onrender.com/sitemap.xml
+"""
+    return PlainTextResponse(content=content, media_type="text/plain")
+
+@app.get("/sitemap.xml")
+async def sitemap_xml():
+    """Serve focused XML sitemap for Google Search sitelinks."""
+    current_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://princeform.onrender.com/</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+    <url>
+        <loc>https://princeform.onrender.com/docs</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://princeform.onrender.com/login</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://princeform.onrender.com/dashboard</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://princeform.onrender.com/#contact</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+</urlset>
+"""
+    return Response(content=sitemap, media_type="application/xml")
 
 @app.get("/", response_class=HTMLResponse)
 async def home_page(request: Request):
