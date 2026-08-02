@@ -814,3 +814,50 @@ body.branded-body {
     transform: scale(1.25);
 }
 
+/* =========================================================================
+   Mobile Responsiveness & Touch Target Optimization
+   ========================================================================= */
+@media (max-width: 640px) {
+    body.branded-body {
+        padding: 10px 8px;
+    }
+
+    .form-wrapper {
+        margin: 12px auto;
+        gap: 14px;
+    }
+
+    .form-card-base {
+        padding: 18px 16px;
+        border-radius: var(--border-radius-md);
+    }
+
+    .form-banner-img {
+        height: 140px;
+    }
+
+    .form-title {
+        font-size: clamp(1.4rem, 5vw, 1.8rem);
+    }
+
+    .form-description {
+        font-size: 0.92rem;
+    }
+
+    .input-field, .select-field, .textarea-field {
+        font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+        padding: 12px 14px;
+    }
+
+    .rating-options-wrapper {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        font-size: 1rem;
+    }
+}
+
