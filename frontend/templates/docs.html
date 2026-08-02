@@ -36,11 +36,13 @@
         .header {
             width: 100%;
             max-width: 1040px;
-            padding: 24px;
+            padding: 16px 24px;
             box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .brand {
@@ -49,35 +51,39 @@
             gap: 12px;
             text-decoration: none;
             cursor: pointer;
+            min-width: 0;
         }
 
         .brand-logo-img {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             object-fit: contain;
             filter: drop-shadow(0 4px 10px rgba(0, 119, 255, 0.2));
+            flex-shrink: 0;
         }
 
         .brand-name {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.5rem;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
             font-weight: 800;
             color: var(--text-primary);
             letter-spacing: -0.5px;
+            white-space: nowrap;
         }
 
         .back-btn {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
-            padding: 10px 20px;
+            padding: 8px 16px;
             border-radius: 30px;
-            font-size: 0.92rem;
+            font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
             transition: all 0.2s;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            white-space: nowrap;
         }
 
         .back-btn:hover {
@@ -98,32 +104,38 @@
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
-            padding: 48px;
+            padding: clamp(20px, 4vw, 48px);
             box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.06);
+            overflow-x: hidden;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 2.75rem;
+            font-size: clamp(1.75rem, 5vw, 2.75rem);
             font-weight: 900;
             margin-top: 0;
             margin-bottom: 12px;
             color: var(--text-primary);
             letter-spacing: -1px;
+            line-height: 1.2;
+            word-break: break-word;
         }
 
         .subtitle {
-            font-size: 1.1rem;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
             color: var(--text-secondary);
             margin-bottom: 36px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 24px;
             line-height: 1.6;
+            word-break: break-word;
         }
 
         h2 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.55rem;
+            font-size: clamp(1.25rem, 4vw, 1.55rem);
             font-weight: 800;
             margin-top: 40px;
             margin-bottom: 16px;
@@ -133,21 +145,25 @@
             gap: 12px;
             border-bottom: 1px dashed #e2e8f0;
             padding-bottom: 8px;
+            word-break: break-word;
+            flex-wrap: wrap;
         }
 
         h3 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.2rem;
+            font-size: clamp(1.05rem, 3.5vw, 1.2rem);
             font-weight: 700;
             margin-top: 24px;
             margin-bottom: 10px;
             color: #1e293b;
+            word-break: break-word;
         }
 
         p, li {
             font-size: 0.98rem;
             line-height: 1.7;
             color: var(--text-secondary);
+            word-break: break-word;
         }
 
         ul, ol {
@@ -166,6 +182,7 @@
             padding: 3px 8px;
             border-radius: 6px;
             font-size: 0.88rem;
+            word-break: break-all;
         }
 
         .code-block {
@@ -179,13 +196,24 @@
             overflow-x: auto;
             border: 1px solid #334155;
             line-height: 1.6;
+            max-width: 100%;
+            box-sizing: border-box;
+            word-break: break-all;
+        }
+
+        .regex-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin: 16px 0 24px 0;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
         }
 
         .regex-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 16px 0 24px 0;
             font-size: 0.92rem;
+            min-width: 540px;
         }
 
         .regex-table th {
@@ -214,6 +242,7 @@
             padding: 20px 24px;
             margin: 24px 0;
             color: #1e40af;
+            word-break: break-word;
         }
 
         .info-box strong {
@@ -225,6 +254,22 @@
             margin-top: 40px;
             font-size: 0.9rem;
             color: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            .header {
+                padding: 12px 16px;
+            }
+            .container {
+                padding: 0 12px 40px 12px;
+            }
+            .doc-card {
+                padding: 16px 14px;
+                border-radius: 14px;
+            }
+            .info-box {
+                padding: 14px 12px;
+            }
         }
     </style>
 </head>
@@ -273,42 +318,54 @@
                 PrinceForm evaluates user input dynamically in the browser as respondents type. Below is the official catalog of ready-to-use Regular Expression (Regex) validation rules:
             </p>
 
-            <table class="regex-table">
-                <thead>
-                    <tr>
-                        <th>Validation Type</th>
-                        <th>Regex Pattern</th>
-                        <th>Description & Format</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Indian Mobile Number</strong></td>
-                        <td><code>^[6-9]\d{9}$</code></td>
-                        <td>Exactly 10 digits starting with 6, 7, 8, or 9 (e.g. <code>9876543210</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><strong>University Roll Number</strong></td>
-                        <td><code>^20\d{2}[A-Z]{2,4}\d{3,4}$</code></td>
-                        <td>Student enrollment formats (e.g. <code>2024CS101</code>, <code>2026TECH088</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Educational Email Domain</strong></td>
-                        <td><code>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$</code></td>
-                        <td>Restricts responses to official student/faculty emails (<code>.edu</code>, <code>.ac.in</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Aadhaar Card Number</strong></td>
-                        <td><code>^\d{4}\s?\d{4}\s?\d{4}$</code></td>
-                        <td>12-digit Indian national identity format (e.g. <code>1234 5678 9012</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Indian Postal PIN Code</strong></td>
-                        <td><code>^[1-9][0-9]{5}$</code></td>
-                        <td>6-digit Indian postal code starting with digits 1-9 (e.g. <code>380001</code>).</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="regex-table-wrapper">
+                <table class="regex-table">
+                    <thead>
+                        <tr>
+                            <th>Validation Type</th>
+                            <th>Regex Pattern</th>
+                            <th>Description & Format</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Application / Roll Number</strong></td>
+                            <td><code>^[upi]\d{2}[a-zA-Z]{2}\d{3}$</code></td>
+                            <td>Course level (<code>u</code>/<code>p</code>/<code>i</code>), 2-digit year (<code>25</code>), branch (<code>ev</code>), 3-digit roll (e.g. <code>u25ev050</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SVNIT Student Email</strong></td>
+                            <td><code>^[upi]\d{2}[a-zA-Z]{2}\d{3}@[a-zA-Z0-9]+\.svnit\.ac\.in$</code></td>
+                            <td>Official SVNIT student email linked with roll number and dept domain (e.g. <code>u25ev050@eced.svnit.ac.in</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Indian Mobile Number</strong></td>
+                            <td><code>^[6-9]\d{9}$</code></td>
+                            <td>Exactly 10 digits starting with 6, 7, 8, or 9 (e.g. <code>9876543210</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Standard University Roll Number</strong></td>
+                            <td><code>^20\d{2}[A-Z]{2,4}\d{3,4}$</code></td>
+                            <td>Student enrollment formats (e.g. <code>2024CS101</code>, <code>2026TECH088</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Educational Email Domain</strong></td>
+                            <td><code>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|edu\.in|ac\.in)$</code></td>
+                            <td>Restricts responses to official student/faculty emails (<code>.edu</code>, <code>.ac.in</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Aadhaar Card Number</strong></td>
+                            <td><code>^\d{4}\s?\d{4}\s?\d{4}$</code></td>
+                            <td>12-digit Indian national identity format (e.g. <code>1234 5678 9012</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Indian Postal PIN Code</strong></td>
+                            <td><code>^[1-9][0-9]{5}$</code></td>
+                            <td>6-digit Indian postal code starting with digits 1-9 (e.g. <code>380001</code>).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <h2>📊 Chapter 4: Google Sheets Live Sync (=IMPORTDATA)</h2>
             <p>

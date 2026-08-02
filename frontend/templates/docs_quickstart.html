@@ -38,7 +38,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            padding: 16px 24px;
+            padding: 12px 20px;
         }
 
         .nav-container {
@@ -47,6 +47,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .brand {
@@ -56,14 +58,46 @@
             text-decoration: none;
             color: #0f172a;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.4rem;
+            font-size: clamp(1.1rem, 4vw, 1.4rem);
             font-weight: 800;
+            min-width: 0;
         }
 
         .brand img {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-back-link {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .nav-back-link:hover {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        a {
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .docs-layout {
@@ -71,16 +105,10 @@
             margin: 32px auto;
             padding: 0 24px;
             display: grid;
-            grid-template-columns: 260px 1fr;
+            grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
             gap: 36px;
             width: 100%;
             box-sizing: border-box;
-        }
-
-        @media (max-width: 868px) {
-            .docs-layout {
-                grid-template-columns: 1fr;
-            }
         }
 
         .sidebar-nav {
@@ -91,6 +119,9 @@
             height: fit-content;
             position: sticky;
             top: 90px;
+            width: 100%;
+            box-sizing: border-box;
+            min-width: 0;
         }
 
         .sidebar-title {
@@ -123,6 +154,7 @@
             font-size: 0.92rem;
             font-weight: 600;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .sidebar-link:hover, .sidebar-link.active {
@@ -134,43 +166,54 @@
             background: #ffffff;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: clamp(24px, 4vw, 48px);
+            padding: clamp(16px, 4vw, 48px);
             box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: hidden;
         }
 
         h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 2.4rem;
+            font-size: clamp(1.5rem, 5vw, 2.4rem);
             font-weight: 900;
             margin-top: 0;
             margin-bottom: 12px;
             letter-spacing: -0.8px;
+            line-height: 1.25;
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
 
         .doc-lead {
-            font-size: 1.08rem;
+            font-size: clamp(0.92rem, 2.5vw, 1.08rem);
             color: var(--text-secondary);
             margin-bottom: 32px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 20px;
             line-height: 1.6;
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
 
         h2 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.45rem;
+            font-size: clamp(1.1rem, 4vw, 1.45rem);
             font-weight: 800;
-            margin-top: 36px;
+            margin-top: 32px;
             margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.35;
         }
 
         p, li {
             font-size: 0.96rem;
             line-height: 1.7;
             color: var(--text-secondary);
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
 
         ol, ul {
@@ -186,18 +229,37 @@
             background: #f0f7ff;
             border: 1px solid #bfdbfe;
             border-radius: 12px;
-            padding: 20px;
+            padding: 18px 16px;
             margin-bottom: 20px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .step-box h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.05rem, 3.8vw, 1.3rem);
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 10px;
+            display: block;
+            line-height: 1.4;
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
 
         .step-num {
             background: var(--primary);
             color: white;
-            padding: 3px 10px;
+            padding: 2px 9px;
             border-radius: 20px;
-            font-size: 0.82rem;
+            font-size: 0.76rem;
             font-weight: 800;
             margin-right: 8px;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
         }
 
         .btn-primary {
@@ -211,10 +273,114 @@
             font-weight: 600;
             text-decoration: none;
             transition: background 0.2s;
+            white-space: nowrap;
         }
 
         .btn-primary:hover {
             background: var(--primary-hover);
+        }
+
+        .code-block, pre, code {
+            font-family: 'Fira Code', monospace;
+            max-width: 100%;
+            overflow-x: auto;
+            word-break: break-all;
+            box-sizing: border-box;
+        }
+
+        .code-block {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin: 14px 0 24px 0;
+            border: 1px solid #334155;
+            line-height: 1.6;
+        }
+
+        .docs-footer-nav {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        @media (max-width: 868px) {
+            .docs-layout {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                margin: 12px auto;
+                padding: 0 12px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .sidebar-nav {
+                position: relative;
+                top: 0;
+                padding: 8px 10px;
+                border-radius: 14px;
+                width: 100%;
+                box-sizing: border-box;
+                overflow: hidden;
+            }
+
+            .sidebar-title, .sidebar-menu li.master-overview-chip {
+                display: none;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                -webkit-overflow-scrolling: touch;
+                width: 100%;
+            }
+            .sidebar-menu::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar-link {
+                padding: 7px 11px;
+                font-size: 0.82rem;
+                flex-shrink: 0;
+            }
+
+            .docs-content-card {
+                padding: 16px 14px;
+                border-radius: 14px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .step-box {
+                padding: 14px 12px;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .navbar {
+                padding: 10px 12px;
+            }
+            .docs-footer-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .docs-footer-nav a {
+                text-align: center;
+                justify-content: center;
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
     </style>
 </head>
@@ -226,7 +392,7 @@
                 <img src="/static/logo.png" alt="PrinceForm Logo">
                 <span>PrinceForm Docs</span>
             </a>
-            <a href="/" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem;">← Back to Main Platform</a>
+            <a href="/" class="nav-back-link">← Back to Main Platform</a>
         </div>
     </nav>
 
@@ -235,7 +401,7 @@
         <aside class="sidebar-nav">
             <div class="sidebar-title">Documentation Hub</div>
             <ul class="sidebar-menu">
-                <li><a href="/documentation" class="sidebar-link">📖 Master Overview</a></li>
+                <li class="master-overview-chip"><a href="/documentation" class="sidebar-link">📖 Master Overview </a></li>
                 <li><a href="/docs/quickstart" class="sidebar-link active">🚀 Quickstart Guide</a></li>
                 <li><a href="/docs/validation" class="sidebar-link">🧩 Validation & Regex</a></li>
                 <li><a href="/docs/sheets-sync" class="sidebar-link">📊 Google Sheets Sync</a></li>
@@ -279,8 +445,8 @@
                 </p>
             </div>
 
-            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-                <a href="/documentation" class="sidebar-link">← Master Overview</a>
+            <div class="docs-footer-nav">
+                <a href="/" class="sidebar-link">← Back to Main Platform</a>
                 <a href="/docs/validation" class="btn-primary">Next: Validation Manual →</a>
             </div>
         </main>

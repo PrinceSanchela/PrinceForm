@@ -37,7 +37,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            padding: 16px 24px;
+            padding: 12px 20px;
         }
 
         .nav-container {
@@ -46,6 +46,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .brand {
@@ -55,14 +57,46 @@
             text-decoration: none;
             color: #0f172a;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.4rem;
+            font-size: clamp(1.1rem, 4vw, 1.4rem);
             font-weight: 800;
+            min-width: 0;
         }
 
         .brand img {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-back-link {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .nav-back-link:hover {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        a {
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .docs-layout {
@@ -70,16 +104,10 @@
             margin: 32px auto;
             padding: 0 24px;
             display: grid;
-            grid-template-columns: 260px 1fr;
+            grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
             gap: 36px;
             width: 100%;
             box-sizing: border-box;
-        }
-
-        @media (max-width: 868px) {
-            .docs-layout {
-                grid-template-columns: 1fr;
-            }
         }
 
         .sidebar-nav {
@@ -90,6 +118,9 @@
             height: fit-content;
             position: sticky;
             top: 90px;
+            width: 100%;
+            box-sizing: border-box;
+            min-width: 0;
         }
 
         .sidebar-title {
@@ -122,6 +153,7 @@
             font-size: 0.92rem;
             font-weight: 600;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .sidebar-link:hover, .sidebar-link.active {
@@ -133,51 +165,88 @@
             background: #ffffff;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: clamp(24px, 4vw, 48px);
+            padding: clamp(16px, 4vw, 48px);
             box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: hidden;
         }
 
         h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 2.4rem;
+            font-size: clamp(1.5rem, 5vw, 2.4rem);
             font-weight: 900;
             margin-top: 0;
             margin-bottom: 12px;
             letter-spacing: -0.8px;
+            line-height: 1.25;
+            word-break: break-word;
+            overflow-wrap: break-word;
         }
 
         .doc-lead {
-            font-size: 1.08rem;
+            font-size: clamp(0.92rem, 2.5vw, 1.08rem);
             color: var(--text-secondary);
             margin-bottom: 32px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 20px;
             line-height: 1.6;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.1rem, 4vw, 1.45rem);
+            font-weight: 800;
+            margin-top: 32px;
+            margin-bottom: 14px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.35;
         }
 
         p, li {
             font-size: 0.96rem;
             line-height: 1.7;
             color: var(--text-secondary);
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .code-block, pre, code {
+            font-family: 'Fira Code', monospace;
+            max-width: 100%;
+            overflow-x: auto;
+            word-break: break-all;
+            box-sizing: border-box;
         }
 
         .code-block {
             background: #0f172a;
             color: #38bdf8;
-            padding: 16px 20px;
+            padding: 14px 16px;
             border-radius: 12px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             margin: 16px 0;
-            overflow-x: auto;
+            border: 1px solid #334155;
             line-height: 1.6;
+        }
+
+        .api-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
         }
 
         .api-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 20px 0;
             font-size: 0.92rem;
+            min-width: 500px;
         }
 
         .api-table th {
@@ -204,10 +273,91 @@
             font-weight: 600;
             text-decoration: none;
             transition: background 0.2s;
+            white-space: nowrap;
         }
 
         .btn-primary:hover {
             background: var(--primary-hover);
+        }
+
+        .docs-footer-nav {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        @media (max-width: 868px) {
+            .docs-layout {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                margin: 12px auto;
+                padding: 0 12px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .sidebar-nav {
+                position: relative;
+                top: 0;
+                padding: 8px 10px;
+                border-radius: 14px;
+                width: 100%;
+                box-sizing: border-box;
+                overflow: hidden;
+            }
+
+            .sidebar-title, .sidebar-menu li.master-overview-chip {
+                display: none;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                -webkit-overflow-scrolling: touch;
+                width: 100%;
+            }
+            .sidebar-menu::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar-link {
+                padding: 7px 11px;
+                font-size: 0.82rem;
+                flex-shrink: 0;
+            }
+
+            .docs-content-card {
+                padding: 16px 14px;
+                border-radius: 14px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .navbar {
+                padding: 10px 12px;
+            }
+            .docs-footer-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .docs-footer-nav a {
+                text-align: center;
+                justify-content: center;
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
     </style>
 </head>
@@ -219,7 +369,7 @@
                 <img src="/static/logo.png" alt="PrinceForm Logo">
                 <span>PrinceForm Docs</span>
             </a>
-            <a href="/" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem;">← Back to Main Platform</a>
+            <a href="/" class="nav-back-link">← Back to Main Platform</a>
         </div>
     </nav>
 
@@ -228,7 +378,7 @@
         <aside class="sidebar-nav">
             <div class="sidebar-title">Documentation Hub</div>
             <ul class="sidebar-menu">
-                <li><a href="/documentation" class="sidebar-link">📖 Master Overview</a></li>
+                <li class="master-overview-chip"><a href="/documentation" class="sidebar-link">📖 Master Overview </a></li>
                 <li><a href="/docs/quickstart" class="sidebar-link">🚀 Quickstart Guide</a></li>
                 <li><a href="/docs/validation" class="sidebar-link">🧩 Validation & Regex</a></li>
                 <li><a href="/docs/sheets-sync" class="sidebar-link">📊 Google Sheets Sync</a></li>
@@ -239,57 +389,69 @@
 
         <!-- Main Content -->
         <main class="docs-content-card">
-            <h1>⚙️ Self-Hosting & API Reference</h1>
+            <h1>⚙️ Self-Hosting & Developer API Guide</h1>
             <p class="doc-lead">
-                Terminal instructions to clone and host PrinceForm on local servers, plus the full REST API endpoint specifications.
+                Step-by-step instructions to clone, build, and deploy PrinceForm locally or on Render cloud infrastructure.
             </p>
 
-            <h2>1. Local Hosting Command Sequence</h2>
+            <h2>1. Clone Repository & Install Dependencies</h2>
             <div class="code-block">
                 git clone https://github.com/PrinceSanchela/PrinceForm.git<br>
-                cd "Prince Form"<br>
-                python -m venv .venv<br>
-                .venv\Scripts\activate<br>
-                pip install -r requirements.txt<br>
-                python run.py
+                cd PrinceForm<br>
+                pip install -r requirements.txt
             </div>
 
-            <h2>2. API Endpoints Reference</h2>
-            <table class="api-table">
-                <thead>
-                    <tr>
-                        <th>Method</th>
-                        <th>Endpoint Path</th>
-                        <th>Purpose</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>GET</code></td>
-                        <td><code>/health</code></td>
-                        <td>System status & uptime check.</td>
-                    </tr>
-                    <tr>
-                        <td><code>GET</code></td>
-                        <td><code>/api/forms</code></td>
-                        <td>List forms owned by current user.</td>
-                    </tr>
-                    <tr>
-                        <td><code>GET</code></td>
-                        <td><code>/api/export/{form_id}</code></td>
-                        <td>CSV response stream for <code>=IMPORTDATA()</code>.</td>
-                    </tr>
-                    <tr>
-                        <td><code>POST</code></td>
-                        <td><code>/api/forms/{form_id}/submit</code></td>
-                        <td>Submit validated form response.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h2>2. Configure Environment Variables</h2>
+            <p>Create a <code>.env</code> file in the project root directory with your MongoDB connection URI and session secrets:</p>
+            <div class="code-block">
+                MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/princeform<br>
+                SECRET_KEY=your_random_secret_hash_key<br>
+                ENVIRONMENT=production
+            </div>
 
-            <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+            <h2>3. Launch Uvicorn ASGI Server</h2>
+            <div class="code-block">
+                uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+            </div>
+
+            <h2>4. Core REST API Endpoints</h2>
+            <div class="api-table-wrapper">
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Endpoint</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>GET</code></td>
+                            <td><code>/api/health</code></td>
+                            <td>System status & uptime check.</td>
+                        </tr>
+                        <tr>
+                            <td><code>GET</code></td>
+                            <td><code>/api/forms</code></td>
+                            <td>List forms owned by current user.</td>
+                        </tr>
+                        <tr>
+                            <td><code>GET</code></td>
+                            <td><code>/api/export/{form_id}</code></td>
+                            <td>CSV response stream for <code>=IMPORTDATA()</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>POST</code></td>
+                            <td><code>/api/forms/{form_id}/submit</code></td>
+                            <td>Submit validated form response.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="docs-footer-nav">
                 <a href="/docs/security" class="sidebar-link">← Security & Privacy</a>
-                <a href="/documentation" class="btn-primary">Back to Master Overview →</a>
+                <a href="/" class="btn-primary">Back to Main Platform →</a>
             </div>
         </main>
     </div>
