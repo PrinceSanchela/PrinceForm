@@ -502,7 +502,7 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    response.headers["Cross-Origin-Opener-Policy"] = "unsafe-none"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; "
@@ -983,7 +983,7 @@ async def google_auth(request: Request, response: Response):
         }
         await db.db["sessions"].insert_one(session_doc)
 
-        is_prod = settings.ENVIRONMENT == "production"
+        is_prod = os.getenv("ENV") == "production"
         response.set_cookie(
             key="session_token",
             value=session_id,

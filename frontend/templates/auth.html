@@ -1533,7 +1533,7 @@
                     body: JSON.stringify({ credential: response.credential })
                 });
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({ detail: "Server error occurred during Google authentication." }));
                 if (!res.ok) {
                     throw new Error(data.detail || "Google authentication failed.");
                 }
