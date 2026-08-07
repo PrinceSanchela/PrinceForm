@@ -1476,12 +1476,24 @@
             }
             try {
                 if (!_isGsiInitialized) {
-                    google.accounts.id.initialize({
+                    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                    const callbackUri = window.location.origin + "/api/auth/google/callback";
+
+                    const gsiConfig = {
                         client_id: _googleClientId,
-                        callback: handleGoogleCredentialResponse,
                         auto_select: false,
                         use_fedcm_for_prompt: false
-                    });
+                    };
+
+                    if (isMobile) {
+                        gsiConfig.ux_mode = "redirect";
+                        gsiConfig.login_uri = callbackUri;
+                    } else {
+                        gsiConfig.callback = handleGoogleCredentialResponse;
+                        gsiConfig.ux_mode = "popup";
+                    }
+
+                    google.accounts.id.initialize(gsiConfig);
                     _isGsiInitialized = true;
                 }
 
