@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Base Stylesheet references -->
-    <link rel="stylesheet" href="/static/css/common.css">
-    <link rel="stylesheet" href="/static/css/dashboard.css?v=3.1">
-    <link rel="stylesheet" href="/static/css/form.css">
+    <link rel="stylesheet" href="/static/css/common.css?v={{ app_version }}">
+    <link rel="stylesheet" href="/static/css/dashboard.css?v={{ app_version }}">
+    <link rel="stylesheet" href="/static/css/form.css?v={{ app_version }}">
     <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
     
     <style>
@@ -1119,6 +1119,6 @@
 
     
     <!-- Dashboard script — deferred so it never blocks page render -->
-    <script src="/static/js/dashboard.js?v=4.9" defer></script>
+    <script src="/static/js/dashboard.js?v={{ app_version }}" defer></script>
 </body>
 </html>

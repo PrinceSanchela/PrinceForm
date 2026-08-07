@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://accounts.google.com">
     <link rel="dns-prefetch" href="https://accounts.google.com">
     <!-- Base Stylesheet references -->
-    <link rel="stylesheet" href="/static/css/common.css">
-    <link rel="stylesheet" href="/static/css/form.css">
+    <link rel="stylesheet" href="/static/css/common.css?v={{ app_version }}">
+    <link rel="stylesheet" href="/static/css/form.css?v={{ app_version }}">
     <link rel="shortcut icon" type="image/x-icon" href="/static/favicon.ico">
     
     <!-- Dynamic Google Font Import based on Branding configurations -->
@@ -307,6 +307,6 @@
     </div>
 
     <!-- Main form script — deferred so it never blocks page render -->
-    <script src="/static/js/form.js" defer></script>
+    <script src="/static/js/form.js?v={{ app_version }}" defer></script>
 </body>
 </html>

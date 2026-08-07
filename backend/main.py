@@ -4,6 +4,7 @@ import smtplib
 import random
 import csv
 import io
+import time
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from contextlib import asynccontextmanager
@@ -520,6 +521,7 @@ async def add_security_headers(request: Request, call_next):
 # Mount static files and templates
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 templates = Jinja2Templates(directory=templates_dir)
+templates.env.globals["app_version"] = str(int(time.time()))
 
 @app.get("/google{code}.html")
 async def google_site_verification(code: str):
