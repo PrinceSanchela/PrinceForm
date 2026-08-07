@@ -13,12 +13,19 @@ class Settings:
     PORT: int = int(os.getenv("PORT", "8000"))
     ALLOWED_ORIGINS: str = os.getenv("ALLOWED_ORIGINS", "http://localhost:5000,https://princeform.onrender.com").strip()
     
-    # SMTP Configuration
+    # System SMTP Configuration (Used for OTPs & Password Resets)
     SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
     SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
     SMTP_USER: str = os.getenv("SMTP_USER", "").strip()
     SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
     SMTP_FROM_NAME: str = os.getenv("SMTP_FROM_NAME", "Prince Form").strip()
+    
+    # Contact Form Specific SMTP & Inbox Configuration
+    CONTACT_EMAIL: str = os.getenv("CONTACT_EMAIL", "contact.princeform@gmail.com").strip()
+    CONTACT_SMTP_HOST: str = (os.getenv("CONTACT_SMTP_HOST", "").strip() or os.getenv("SMTP_HOST", "smtp.gmail.com")).strip()
+    CONTACT_SMTP_PORT: int = int(os.getenv("CONTACT_SMTP_PORT", "").strip() or os.getenv("SMTP_PORT", "587"))
+    CONTACT_SMTP_USER: str = (os.getenv("CONTACT_SMTP_USER", "").strip() or os.getenv("SMTP_USER", "")).strip()
+    CONTACT_SMTP_PASSWORD: str = (os.getenv("CONTACT_SMTP_PASSWORD", "").strip() or os.getenv("SMTP_PASSWORD", "")).strip()
 
     # Google OAuth
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip().strip('"').strip("'")

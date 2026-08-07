@@ -278,9 +278,14 @@ def send_smtp_password_changed_email(to_email: str, username: str):
         logger.error(f"Failed to send password change confirmation to {to_email}: {str(e)}")
 
 def send_smtp_contact_notification_email(sender_name: str, sender_email: str, message_text: str):
-    """Send an email notification to contact.princeform@gmail.com whenever a user submits a message on the landing page."""
-    admin_email = "contact.princeform@gmail.com"
-    if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
+    """Send an email notification to contact inbox whenever a user submits a message on the landing page."""
+    admin_email = settings.CONTACT_EMAIL or settings.CONTACT_SMTP_USER or "contact.princeform@gmail.com"
+    smtp_user = settings.CONTACT_SMTP_USER or settings.SMTP_USER
+    smtp_pass = settings.CONTACT_SMTP_PASSWORD or settings.SMTP_PASSWORD
+    smtp_host = settings.CONTACT_SMTP_HOST or settings.SMTP_HOST
+    smtp_port = settings.CONTACT_SMTP_PORT or settings.SMTP_PORT
+
+    if not smtp_user or not smtp_pass:
         logger.warning(f"[MOCK MAIL] SMTP unconfigured. Landing page message from {sender_name} ({sender_email}): {message_text}")
         return
         
@@ -288,7 +293,7 @@ def send_smtp_contact_notification_email(sender_name: str, sender_email: str, me
         msg = MIMEMultipart('alternative')
         msg['Subject'] = f"Visitor Inquiry from {sender_name} ({sender_email})"
         # Set From header to show visitor's name clearly via the notification service
-        msg['From'] = f"{sender_name} (via PrinceForm) <{settings.SMTP_USER}>"
+        msg['From'] = f"{sender_name} (via PrinceForm) <{smtp_user}>"
         msg['To'] = admin_email
         msg['Reply-To'] = f"{sender_name} <{sender_email}>"
         
@@ -333,14 +338,14 @@ def send_smtp_contact_notification_email(sender_name: str, sender_email: str, me
         """
         msg.attach(MIMEText(html, 'html'))
         
-        if settings.SMTP_PORT == 465:
-            server = smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20)
+        if smtp_port == 465:
+            server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20)
         else:
-            server = smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20)
+            server = smtplib.SMTP(smtp_host, smtp_port, timeout=20)
             server.starttls()
             
-        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        server.sendmail(settings.SMTP_USER, admin_email, msg.as_string())
+        server.login(smtp_user, smtp_pass)
+        server.sendmail(smtp_user, admin_email, msg.as_string())
         server.quit()
         logger.info(f"Successfully dispatched contact notification email to {admin_email}")
     except Exception as e:
@@ -469,11 +474,13 @@ app.add_middleware(
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
 
-    # Cache-Control for static assets (JS, CSS, images, fonts)
+    # Cache-Control for static assets and HTML pages
     path = request.url.path
     if path.startswith("/static/"):
-        if path.endswith((".js", ".css", ".woff2", ".woff", ".ttf")):
-            # JS/CSS versioned with ?v= can be cached long-term
+        if path.endswith((".js", ".css")):
+            # Force browser revalidation on JS/CSS changes
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        elif path.endswith((".woff2", ".woff", ".ttf")):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif path.endswith((".png", ".jpg", ".jpeg", ".webp", ".ico", ".svg")):
             response.headers["Cache-Control"] = "public, max-age=604800"  # 1 week
@@ -485,6 +492,9 @@ async def add_security_headers(request: Request, call_next):
             response.headers["Cache-Control"] = "public, max-age=86400"  # 1 day
         else:
             response.headers["Cache-Control"] = "no-store"
+    else:
+        # HTML pages: ensure browsers fetch fresh copies on new deployments
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
 
     # Security headers
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
