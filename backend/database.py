@@ -48,9 +48,13 @@ class DatabaseHelper:
             except Exception:
                 logger.warning("Could not create unique index on users.email, possibly due to existing duplicates.")
                 await self.db["users"].create_index("email")
+
+            # Fast lookup index for Google OAuth users
+            await self.db["users"].create_index("googleId", sparse=True)
             
             # TTL indexes to automatically prune expired sessions and recovery codes
             await self.db["sessions"].create_index("createdAt", expireAfterSeconds=30*24*60*60)
+            await self.db["sessions"].create_index("userId")
             await self.db["password_resets"].create_index("expiresAt", expireAfterSeconds=0)
             await self.db["password_resets"].create_index("email")
             

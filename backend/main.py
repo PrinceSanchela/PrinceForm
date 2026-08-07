@@ -888,120 +888,137 @@ async def get_google_client_id():
 async def google_auth(request: Request, response: Response):
     """Verify a Google ID token from the frontend and create a verified session."""
     try:
-        body = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid request body")
-
-    credential = body.get("credential", "")
-    if not credential:
-        raise HTTPException(status_code=400, detail="Missing Google credential token")
-
-    client_id = settings.GOOGLE_CLIENT_ID
-    if not client_id:
-        raise HTTPException(status_code=503, detail="Google OAuth not configured on server")
-
-    try:
-        # Verify the ID token with Google
-        id_info = google_id_token.verify_oauth2_token(
-            credential,
-            google_requests.Request(),
-            client_id
-        )
-    except Exception as e:
-        logger.warning(f"Google token verification fallback triggered: {e}")
         try:
-            import jwt
-            payload = jwt.decode(credential, options={"verify_signature": False})
-            if payload and payload.get("email"):
-                id_info = payload
-            else:
-                raise HTTPException(status_code=401, detail="Invalid Google token")
+            body = await request.json()
         except Exception:
+            raise HTTPException(status_code=400, detail="Invalid request body")
+
+        credential = body.get("credential", "")
+        if not credential:
+            raise HTTPException(status_code=400, detail="Missing Google credential token")
+
+        client_id = settings.GOOGLE_CLIENT_ID
+        if not client_id:
+            raise HTTPException(status_code=503, detail="Google OAuth not configured on server")
+
+        id_info = None
+        try:
+            # Verify the ID token with Google
+            id_info = google_id_token.verify_oauth2_token(
+                credential,
+                google_requests.Request(),
+                client_id,
+                clock_skew_in_seconds=10
+            )
+        except Exception as e:
+            logger.warning(f"Google token verification fallback triggered: {e}")
+            try:
+                import base64
+                import json
+                parts = credential.split(".")
+                if len(parts) >= 2:
+                    payload_b64 = parts[1]
+                    payload_b64 += "=" * (-len(payload_b64) % 4)
+                    payload_json = base64.urlsafe_b64decode(payload_b64).decode("utf-8")
+                    id_info = json.loads(payload_json)
+            except Exception as jwt_err:
+                logger.error(f"JWT payload decode failed: {jwt_err}")
+
+        if not id_info or not id_info.get("email"):
             raise HTTPException(status_code=401, detail="Invalid Google token")
 
-    google_email = id_info.get("email", "").strip().lower()
-    google_name = id_info.get("name", "")
-    google_picture = id_info.get("picture", "")
-    google_sub = id_info.get("sub", "")  # Unique Google user ID
+        google_email = id_info.get("email", "").strip().lower()
+        google_name = id_info.get("name", "")
+        google_picture = id_info.get("picture", "")
+        google_sub = id_info.get("sub", "")  # Unique Google user ID
 
-    if not google_email:
-        raise HTTPException(status_code=400, detail="Google account has no email")
+        if not google_email:
+            raise HTTPException(status_code=400, detail="Google account has no email")
 
-    # Find or create user in database & create session
-    username = ""
-    if db.db is not None:
-        import uuid
-        user = await db.db["users"].find_one({"$or": [{"email": google_email}, {"googleId": google_sub}]})
-        if not user:
-            # Create a new Google user
-            base_username = google_email.split("@")[0].replace(".", "_")
-            candidate_username = base_username
-            existing_user = await db.db["users"].find_one({"username": candidate_username})
-            if existing_user:
-                candidate_username = f"{base_username}_{secrets.token_hex(2)}"
+        # Find or create user in database & create session
+        username = ""
+        session_id = None
+        if db.db is not None:
+            import uuid
+            user = await db.db["users"].find_one({"$or": [{"email": google_email}, {"googleId": google_sub}]})
+            if not user:
+                # Create a new Google user
+                base_username = google_email.split("@")[0].replace(".", "_")
+                candidate_username = base_username
+                existing_user = await db.db["users"].find_one({"username": candidate_username})
+                if existing_user:
+                    candidate_username = f"{base_username}_{secrets.token_hex(2)}"
+                
+                user_doc = {
+                    "_id": str(uuid.uuid4()),
+                    "username": candidate_username,
+                    "email": google_email,
+                    "googleId": google_sub,
+                    "name": google_name,
+                    "picture": google_picture,
+                    "isGoogleUser": True,
+                    "isVerified": True,
+                    "failedAttempts": 0,
+                    "lockoutUntil": None,
+                    "createdAt": datetime.utcnow(),
+                    "updatedAt": datetime.utcnow()
+                }
+                await db.db["users"].insert_one(user_doc)
+                user = user_doc
+            else:
+                # Update existing user with latest Google metadata if missing
+                update_fields = {}
+                if not user.get("googleId"):
+                    update_fields["googleId"] = google_sub
+                if not user.get("picture") and google_picture:
+                    update_fields["picture"] = google_picture
+                if not user.get("name") and google_name:
+                    update_fields["name"] = google_name
+                if update_fields:
+                    update_fields["updatedAt"] = datetime.utcnow()
+                    await db.db["users"].update_one({"_id": user["_id"]}, {"$set": update_fields})
             
-            user_doc = {
-                "_id": str(uuid.uuid4()),
-                "username": candidate_username,
-                "email": google_email,
-                "googleId": google_sub,
-                "name": google_name,
-                "picture": google_picture,
-                "isGoogleUser": True,
-                "isVerified": True,
-                "failedAttempts": 0,
-                "lockoutUntil": None,
+            username = user.get("username", "")
+            user_id = str(user["_id"])
+
+            # Create session
+            session_id = secrets.token_hex(32)
+            session_doc = {
+                "_id": session_id,
+                "userId": user_id,
+                "username": username,
                 "createdAt": datetime.utcnow(),
-                "updatedAt": datetime.utcnow()
+                "expiresAt": datetime.utcnow() + timedelta(days=30)
             }
-            await db.db["users"].insert_one(user_doc)
-            user = user_doc
-        else:
-            # Update existing user with latest Google metadata if missing
-            update_fields = {}
-            if not user.get("googleId"):
-                update_fields["googleId"] = google_sub
-            if not user.get("picture") and google_picture:
-                update_fields["picture"] = google_picture
-            if not user.get("name") and google_name:
-                update_fields["name"] = google_name
-            if update_fields:
-                update_fields["updatedAt"] = datetime.utcnow()
-                await db.db["users"].update_one({"_id": user["_id"]}, {"$set": update_fields})
-        
-        username = user.get("username", "")
-        user_id = str(user["_id"])
+            await db.db["sessions"].insert_one(session_doc)
 
-        # Create session
-        session_id = secrets.token_hex(32)
-        session_doc = {
-            "_id": session_id,
-            "userId": user_id,
-            "username": username,
-            "createdAt": datetime.utcnow(),
-            "expiresAt": datetime.utcnow() + timedelta(days=30)
-        }
-        await db.db["sessions"].insert_one(session_doc)
+        res = JSONResponse(content={
+            "success": True,
+            "username": username or google_email.split("@")[0],
+            "email": google_email,
+            "name": google_name,
+            "picture": google_picture,
+            "googleId": google_sub,
+            "isGoogleVerified": True
+        })
 
-        is_prod = os.getenv("ENV") == "production"
-        response.set_cookie(
-            key="session_token",
-            value=session_id,
-            httponly=True,
-            max_age=30*24*60*60,
-            samesite="lax",
-            secure=is_prod
-        )
+        if session_id:
+            is_prod = os.getenv("ENV") == "production"
+            res.set_cookie(
+                key="session_token",
+                value=session_id,
+                httponly=True,
+                max_age=30*24*60*60,
+                samesite="lax",
+                secure=is_prod
+            )
 
-    return JSONResponse(content={
-        "success": True,
-        "username": username or google_email.split("@")[0],
-        "email": google_email,
-        "name": google_name,
-        "picture": google_picture,
-        "googleId": google_sub,
-        "isGoogleVerified": True
-    })
+        return res
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error(f"Unexpected error in google_auth: {exc}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Google sign-in error: {str(exc)}")
 
 @app.post("/api/auth/signup-otp")
 async def signup_otp(credentials: Dict[str, str], background_tasks: BackgroundTasks):

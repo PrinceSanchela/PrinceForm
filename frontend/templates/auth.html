@@ -1475,22 +1475,25 @@
                 return;
             }
             try {
-                google.accounts.id.initialize({
-                    client_id: _googleClientId,
-                    callback: handleGoogleCredentialResponse,
-                    auto_select: false,
-                    use_fedcm_for_prompt: false
-                });
-                _isGsiInitialized = true;
+                if (!_isGsiInitialized) {
+                    google.accounts.id.initialize({
+                        client_id: _googleClientId,
+                        callback: handleGoogleCredentialResponse,
+                        auto_select: false,
+                        use_fedcm_for_prompt: false
+                    });
+                    _isGsiInitialized = true;
+                }
 
                 const container = document.getElementById("google-signin-btn-container");
                 const customBtn = document.getElementById("google-custom-btn");
                 if (container) {
+                    container.innerHTML = "";
                     google.accounts.id.renderButton(container, {
                         theme: "outline",
                         size: "large",
                         width: container.offsetWidth || 340,
-                        text: mode === "signup" ? "signup_with" : "continue_with",
+                        text: (typeof currentMode !== "undefined" && currentMode === "signup") ? "signup_with" : "continue_with",
                         shape: "rectangular",
                         logo_alignment: "left"
                     });
@@ -1551,7 +1554,7 @@
                 alertBox.style.display = "flex";
 
                 setTimeout(() => {
-                    window.location.href = "/";
+                    window.location.href = "/dashboard";
                 }, 800);
 
             } catch (err) {
@@ -1972,7 +1975,7 @@
                     alertBox.style.display = "flex";
                     
                     setTimeout(() => {
-                        window.location.href = "/";
+                        window.location.href = "/dashboard";
                     }, 1000);
                 }
                 
