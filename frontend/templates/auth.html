@@ -6,6 +6,7 @@
     <title>Prince Form - Access Control</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/logo.png">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         :root {
             --primary-color: #0077ff;
@@ -820,6 +821,91 @@
             border-color: #cbd5e1;
             background-color: #ffffff;
         }
+
+        /* Google Auth Section */
+        .google-auth-wrapper {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .google-btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 44px;
+        }
+
+        .google-btn-container > div {
+            width: 100% !important;
+        }
+
+        .google-custom-btn {
+            width: 100%;
+            height: 44px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--border-radius-sm);
+            color: #334155;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer !important;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            user-select: none !important;
+        }
+
+        .google-custom-btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .google-custom-btn:active {
+            transform: scale(0.98);
+            background-color: #f1f5f9;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            user-select: none !important;
+            margin: 4px 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-divider span {
+            padding: 0 14px;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
     </style>
 </head>
 <body>
@@ -941,6 +1027,23 @@
         </div>
         
         <p class="form-subtitle" id="form-subtitle">It will take less than a minute.</p>
+        
+        <!-- Google Sign-In Container -->
+        <div class="google-auth-wrapper" id="google-auth-wrapper">
+            <div class="google-btn-container" id="google-signin-btn-container"></div>
+            <button type="button" class="google-custom-btn" id="google-custom-btn" onclick="triggerGoogleSignIn()">
+                <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+                </svg>
+                <span id="google-btn-label">Sign in with Google</span>
+            </button>
+            <div class="auth-divider" id="auth-divider">
+                <span id="divider-text">OR WITH USERNAME</span>
+            </div>
+        </div>
         
         <form class="auth-form-element" onsubmit="handleAuthSubmit(event)">
             
@@ -1346,6 +1449,126 @@
             brandLogo.src = "/static/logo.png";
         }
 
+        // Google OAuth Integration Logic
+        let _googleClientId = null;
+        let _isGsiInitialized = false;
+
+        async function initGoogleAuth() {
+            try {
+                const res = await fetch("/api/auth/google-client-id");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.clientId && data.clientId.trim() !== "") {
+                        _googleClientId = data.clientId.trim();
+                        renderGoogleGsiBtn();
+                    }
+                }
+            } catch (err) {
+                console.warn("Could not fetch Google Client ID", err);
+            }
+        }
+
+        function renderGoogleGsiBtn() {
+            if (!_googleClientId) return;
+            if (!window.google || !google.accounts || !google.accounts.id) {
+                setTimeout(renderGoogleGsiBtn, 300);
+                return;
+            }
+            try {
+                google.accounts.id.initialize({
+                    client_id: _googleClientId,
+                    callback: handleGoogleCredentialResponse,
+                    auto_select: false,
+                    use_fedcm_for_prompt: false
+                });
+                _isGsiInitialized = true;
+
+                const container = document.getElementById("google-signin-btn-container");
+                const customBtn = document.getElementById("google-custom-btn");
+                if (container) {
+                    google.accounts.id.renderButton(container, {
+                        theme: "outline",
+                        size: "large",
+                        width: container.offsetWidth || 340,
+                        text: mode === "signup" ? "signup_with" : "continue_with",
+                        shape: "rectangular",
+                        logo_alignment: "left"
+                    });
+                    if (customBtn) customBtn.style.display = "none";
+                }
+            } catch (err) {
+                console.error("GSI rendering error:", err);
+            }
+        }
+
+        function triggerGoogleSignIn() {
+            if (_googleClientId && window.google && google.accounts && google.accounts.id) {
+                google.accounts.id.prompt();
+            } else {
+                const alertBox = document.getElementById("status-alert");
+                alertBox.className = "status-msg error";
+                alertBox.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span>Google OAuth is not configured on the server. Please set GOOGLE_CLIENT_ID in your environment variables.</span>
+                `;
+                alertBox.style.display = "flex";
+            }
+        }
+
+        async function handleGoogleCredentialResponse(response) {
+            const alertBox = document.getElementById("status-alert");
+            const btnSubmit = document.getElementById("btn-submit");
+            const spinner = document.getElementById("btn-spinner");
+
+            alertBox.style.display = "none";
+            if (btnSubmit) btnSubmit.disabled = true;
+            if (spinner) spinner.style.display = "inline-block";
+
+            try {
+                const res = await fetch("/api/auth/google", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ credential: response.credential })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.detail || "Google authentication failed.");
+                }
+
+                sessionStorage.setItem("prince_user", JSON.stringify(data));
+                localStorage.setItem("prince_user", JSON.stringify(data));
+
+                alertBox.className = "status-msg success";
+                alertBox.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                    </svg>
+                    <span>Signed in as ${data.email || data.username}! Redirecting...</span>
+                `;
+                alertBox.style.display = "flex";
+
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 800);
+
+            } catch (err) {
+                console.error(err);
+                alertBox.className = "status-msg error";
+                alertBox.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span>${err.message}</span>
+                `;
+                alertBox.style.display = "flex";
+                if (btnSubmit) btnSubmit.disabled = false;
+                if (spinner) spinner.style.display = "none";
+            }
+        }
+
         // Switch Mode Function (login, signup, forgot, verify_signup, verify_reset)
         function switchMode(mode) {
             currentMode = mode;
@@ -1369,6 +1592,21 @@
             const btnSubmit = document.getElementById("btn-submit");
             const spinner = document.getElementById("btn-spinner");
             
+            const googleAuthWrapper = document.getElementById("google-auth-wrapper");
+            const googleBtnLabel = document.getElementById("google-btn-label");
+            const dividerText = document.getElementById("divider-text");
+
+            if (mode === "login" || mode === "signup") {
+                if (googleAuthWrapper) googleAuthWrapper.style.display = "flex";
+                if (googleBtnLabel) googleBtnLabel.innerText = mode === "signup" ? "Sign up with Google" : "Sign in with Google";
+                if (dividerText) dividerText.innerText = mode === "signup" ? "OR WITH CREDENTIALS" : "OR WITH USERNAME";
+                if (_googleClientId && window.google && google.accounts && google.accounts.id) {
+                    renderGoogleGsiBtn();
+                }
+            } else {
+                if (googleAuthWrapper) googleAuthWrapper.style.display = "none";
+            }
+
             const usernameGroup = document.getElementById("username-group");
             const emailGroup = document.getElementById("email-group");
             const codeGroup = document.getElementById("code-group");
@@ -1830,13 +2068,17 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', checkUrlHash);
+        window.addEventListener('DOMContentLoaded', () => {
+            checkUrlHash();
+            initGoogleAuth();
+        });
         window.addEventListener('hashchange', checkUrlHash);
         checkUrlHash();
 
         // Start slideshow carousel and OTP fields initialization on load
         startSlideShow();
         initOTPFields();
+        initGoogleAuth();
     </script>
 </body>
 </html>

@@ -909,7 +909,7 @@ async def google_auth(request: Request, response: Response):
         except Exception:
             raise HTTPException(status_code=401, detail="Invalid Google token")
 
-    google_email = id_info.get("email", "")
+    google_email = id_info.get("email", "").strip().lower()
     google_name = id_info.get("name", "")
     google_picture = id_info.get("picture", "")
     google_sub = id_info.get("sub", "")  # Unique Google user ID
@@ -917,9 +917,75 @@ async def google_auth(request: Request, response: Response):
     if not google_email:
         raise HTTPException(status_code=400, detail="Google account has no email")
 
-    # Return the verified user info — frontend stores this in sessionStorage
+    # Find or create user in database & create session
+    username = ""
+    if db.db is not None:
+        import uuid
+        user = await db.db["users"].find_one({"$or": [{"email": google_email}, {"googleId": google_sub}]})
+        if not user:
+            # Create a new Google user
+            base_username = google_email.split("@")[0].replace(".", "_")
+            candidate_username = base_username
+            existing_user = await db.db["users"].find_one({"username": candidate_username})
+            if existing_user:
+                candidate_username = f"{base_username}_{secrets.token_hex(2)}"
+            
+            user_doc = {
+                "_id": str(uuid.uuid4()),
+                "username": candidate_username,
+                "email": google_email,
+                "googleId": google_sub,
+                "name": google_name,
+                "picture": google_picture,
+                "isGoogleUser": True,
+                "isVerified": True,
+                "failedAttempts": 0,
+                "lockoutUntil": None,
+                "createdAt": datetime.utcnow(),
+                "updatedAt": datetime.utcnow()
+            }
+            await db.db["users"].insert_one(user_doc)
+            user = user_doc
+        else:
+            # Update existing user with latest Google metadata if missing
+            update_fields = {}
+            if not user.get("googleId"):
+                update_fields["googleId"] = google_sub
+            if not user.get("picture") and google_picture:
+                update_fields["picture"] = google_picture
+            if not user.get("name") and google_name:
+                update_fields["name"] = google_name
+            if update_fields:
+                update_fields["updatedAt"] = datetime.utcnow()
+                await db.db["users"].update_one({"_id": user["_id"]}, {"$set": update_fields})
+        
+        username = user.get("username", "")
+        user_id = str(user["_id"])
+
+        # Create session
+        session_id = secrets.token_hex(32)
+        session_doc = {
+            "_id": session_id,
+            "userId": user_id,
+            "username": username,
+            "createdAt": datetime.utcnow(),
+            "expiresAt": datetime.utcnow() + timedelta(days=30)
+        }
+        await db.db["sessions"].insert_one(session_doc)
+
+        is_prod = settings.ENVIRONMENT == "production"
+        response.set_cookie(
+            key="session_token",
+            value=session_id,
+            httponly=True,
+            max_age=30*24*60*60,
+            samesite="lax",
+            secure=is_prod
+        )
+
     return JSONResponse(content={
         "success": True,
+        "username": username or google_email.split("@")[0],
         "email": google_email,
         "name": google_name,
         "picture": google_picture,
