@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /docs
+Allow: /docs/*
+Allow: /documentation
+Allow: /docs-guide
+Allow: /login
+Allow: /terms
+Allow: /privacy
+Allow: /security
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /form/*
+
+Sitemap: https://princeform.onrender.com/sitemap.xml

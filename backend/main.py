@@ -540,12 +540,16 @@ async def robots_txt():
     content = """User-agent: *
 Allow: /
 Allow: /docs
+Allow: /docs/*
+Allow: /documentation
+Allow: /docs-guide
 Allow: /login
-Allow: /dashboard
 Allow: /terms
 Allow: /privacy
 Allow: /security
 Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
 Disallow: /form/*
 
 Sitemap: https://princeform.onrender.com/sitemap.xml
@@ -554,39 +558,102 @@ Sitemap: https://princeform.onrender.com/sitemap.xml
 
 @app.get("/sitemap.xml")
 async def sitemap_xml():
-    """Serve focused XML sitemap for Google Search sitelinks."""
+    """Serve comprehensive XML sitemap for Google Search engine indexing and sitelinks."""
     current_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <!-- Main Landing Page -->
     <url>
         <loc>https://princeform.onrender.com/</loc>
         <lastmod>{current_date}</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
+        <image:image>
+            <image:loc>https://princeform.onrender.com/static/princeform_banner.png</image:loc>
+            <image:title>PrinceForm - Powerful Validation &amp; Better Experience for Google Forms</image:title>
+        </image:image>
     </url>
+
+    <!-- Main Documentation Hub -->
     <url>
         <loc>https://princeform.onrender.com/docs</loc>
         <lastmod>{current_date}</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
+
+    <!-- Documentation: Quickstart Guide -->
+    <url>
+        <loc>https://princeform.onrender.com/docs/quickstart</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Documentation: Validation Presets & Custom Regex -->
+    <url>
+        <loc>https://princeform.onrender.com/docs/validation</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Documentation: Live Google Sheets Sync Guide -->
+    <url>
+        <loc>https://princeform.onrender.com/docs/sheets-sync</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Documentation: Security Specifications -->
+    <url>
+        <loc>https://princeform.onrender.com/docs/security</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Documentation: Self-Hosting & Deployment Guide -->
+    <url>
+        <loc>https://princeform.onrender.com/docs/hosting</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Authentication & Login Page -->
     <url>
         <loc>https://princeform.onrender.com/login</loc>
         <lastmod>{current_date}</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.9</priority>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
     </url>
+
+    <!-- Platform Security & Trust Overview -->
     <url>
-        <loc>https://princeform.onrender.com/dashboard</loc>
-        <lastmod>{current_date}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://princeform.onrender.com/#contact</loc>
+        <loc>https://princeform.onrender.com/security</loc>
         <lastmod>{current_date}</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.8</priority>
+        <priority>0.7</priority>
+    </url>
+
+    <!-- Terms and Conditions -->
+    <url>
+        <loc>https://princeform.onrender.com/terms</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
+    </url>
+
+    <!-- Privacy Policy -->
+    <url>
+        <loc>https://princeform.onrender.com/privacy</loc>
+        <lastmod>{current_date}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
     </url>
 </urlset>
 """
@@ -661,6 +728,7 @@ async def security_page(request: Request):
     """Serve the Security Guidelines page."""
     return templates.TemplateResponse(request=request, name="security.html")
 
+@app.get("/docs", response_class=HTMLResponse)
 @app.get("/documentation", response_class=HTMLResponse)
 @app.get("/docs-guide", response_class=HTMLResponse)
 async def documentation_page(request: Request):
