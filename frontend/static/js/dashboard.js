@@ -598,6 +598,8 @@ function setupMobileBuilderTabs() {
 function setupSidebarCollapsing() {
     const btnLeft = document.getElementById("btn-toggle-left-collapse");
     const btnRight = document.getElementById("btn-toggle-right-collapse");
+    const leftResizer = document.getElementById("left-sidebar-resizer");
+    const rightResizer = document.getElementById("right-sidebar-resizer");
     const layout = document.querySelector(".builder-layout");
     
     if (btnLeft && layout) {
@@ -611,6 +613,76 @@ function setupSidebarCollapsing() {
             layout.classList.toggle("right-collapsed");
         });
     }
+
+    if (!layout) return;
+
+    // Restore saved sidebar widths
+    const savedLeft = localStorage.getItem("pf_left_panel_w");
+    const savedRight = localStorage.getItem("pf_right_panel_w");
+    if (savedLeft) layout.style.setProperty("--left-panel-width", `${savedLeft}px`);
+    if (savedRight) layout.style.setProperty("--right-panel-width", `${savedRight}px`);
+
+    const attachResizer = (handle, side) => {
+        if (!handle) return;
+        const minW = side === "left" ? 180 : 260;
+        const maxW = side === "left" ? 440 : 540;
+        const defaultW = side === "left" ? 250 : 360;
+        const storageKey = side === "left" ? "pf_left_panel_w" : "pf_right_panel_w";
+        const cssVar = side === "left" ? "--left-panel-width" : "--right-panel-width";
+
+        handle.addEventListener("dblclick", () => {
+            layout.style.setProperty(cssVar, `${defaultW}px`);
+            localStorage.removeItem(storageKey);
+        });
+
+        const startDrag = (clientX) => {
+            handle.classList.add("active");
+            layout.classList.add("resizing");
+            document.body.style.cursor = "col-resize";
+            document.body.style.userSelect = "none";
+
+            const sidebar = handle.closest(side === "left" ? ".toolbox-sidebar" : ".preview-panel");
+            const startX = clientX;
+            const startW = sidebar ? sidebar.getBoundingClientRect().width : defaultW;
+
+            const onMove = (ev) => {
+                const currentX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const delta = side === "left" ? (currentX - startX) : (startX - currentX);
+                const nextW = Math.round(Math.min(maxW, Math.max(minW, startW + delta)));
+                layout.style.setProperty(cssVar, `${nextW}px`);
+                localStorage.setItem(storageKey, String(nextW));
+            };
+
+            const onUp = () => {
+                handle.classList.remove("active");
+                layout.classList.remove("resizing");
+                document.body.style.cursor = "";
+                document.body.style.userSelect = "";
+                window.removeEventListener("mousemove", onMove);
+                window.removeEventListener("mouseup", onUp);
+                window.removeEventListener("touchmove", onMove);
+                window.removeEventListener("touchend", onUp);
+            };
+
+            window.addEventListener("mousemove", onMove);
+            window.addEventListener("mouseup", onUp);
+            window.addEventListener("touchmove", onMove, { passive: true });
+            window.addEventListener("touchend", onUp);
+        };
+
+        handle.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            startDrag(e.clientX);
+        });
+        handle.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches[0]) {
+                startDrag(e.touches[0].clientX);
+            }
+        }, { passive: true });
+    };
+
+    attachResizer(leftResizer, "left");
+    attachResizer(rightResizer, "right");
 }
 
 // =========================================================================
@@ -667,6 +739,7 @@ function renderFormsError(message) {
 
 async function createNewForm() {
     const newForm = {
+        userId: "",
         title: "Untitled Form",
         description: "Form description",
         branding: {
@@ -693,6 +766,8 @@ async function createNewForm() {
             }
         ],
         acceptingResponses: true,
+        showProgressBar: true,
+        pageTransitions: {},
         confirmationMessage: "Your response has been recorded.",
         showSubmitAnother: true,
         customRedirectUrl: "",
@@ -752,6 +827,8 @@ async function saveActiveForm() {
     const descEditor = document.getElementById("form-desc-editor");
     activeForm.description = descEditor ? descEditor.innerHTML : "";
     activeForm.acceptingResponses = document.getElementById("form-accepting-input").checked;
+    const progressToggle = document.getElementById("form-progress-bar-input");
+    activeForm.showProgressBar = progressToggle ? progressToggle.checked : true;
     activeForm.confirmationMessage = document.getElementById("form-confirmation-input").value.trim() || "Your response has been recorded.";
     activeForm.showSubmitAnother = document.getElementById("form-submit-another-input").checked;
     activeForm.successLayout = document.getElementById("form-success-layout-select").value;
@@ -1110,6 +1187,7 @@ function setupBuilderWorkspace() {
     activePage = 1;
     totalPages = activeForm.questions.reduce((max, q) => Math.max(max, q.page || 1), 1);
     
+    if (!activeForm.pageTransitions) activeForm.pageTransitions = {};
     renderPagesTabs();
 
     // Populate Title and description inputs
@@ -1121,6 +1199,8 @@ function setupBuilderWorkspace() {
     
     // Load Advanced Settings inputs
     document.getElementById("form-accepting-input").checked = activeForm.acceptingResponses !== false;
+    const progressBarEl = document.getElementById("form-progress-bar-input");
+    if (progressBarEl) progressBarEl.checked = activeForm.showProgressBar !== false;
     document.getElementById("form-confirmation-input").value = activeForm.confirmationMessage || "Your response has been recorded.";
     document.getElementById("form-submit-another-input").checked = activeForm.showSubmitAnother !== false;
     document.getElementById("form-success-layout-select").value = activeForm.successLayout || "classic";
@@ -1342,12 +1422,25 @@ function renderQuestionsEditorList() {
         
         // Choices logic
         if (["radio", "checkbox", "select"].includes(question.type)) {
+            const canBranch = ["radio", "select"].includes(question.type) && totalPages > 1;
+            const branchingOn = canBranch && !!question.enableBranching;
             let optionsRows = "";
             question.options.forEach((opt, optIndex) => {
+                let routeSelectHtml = "";
+                if (branchingOn) {
+                    const currentRoute = (question.optionRoutes && question.optionRoutes[opt]) || "next";
+                    let routeOpts = `<option value="next" ${currentRoute === "next" ? "selected" : ""}>Continue to next page</option>`;
+                    for (let p = 1; p <= totalPages; p++) {
+                        routeOpts += `<option value="${p}" ${currentRoute === String(p) ? "selected" : ""}>Go to Page ${p}</option>`;
+                    }
+                    routeOpts += `<option value="submit" ${currentRoute === "submit" ? "selected" : ""}>Submit form</option>`;
+                    routeSelectHtml = `<select class="q-option-route-select" data-opt-idx="${optIndex}" style="padding:4px 6px; font-size:0.75rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--text-color); max-width:155px;">${routeOpts}</select>`;
+                }
                 optionsRows += `
-                    <div class="option-edit-row">
+                    <div class="option-edit-row" style="gap:6px;">
                         <span style="font-size:0.8rem">${optIndex + 1}.</span>
-                        <input type="text" class="input-text option-val-input" style="padding:4px 8px; font-size:0.85rem;" value="${escapeHTML(opt)}" data-opt-idx="${optIndex}">
+                        <input type="text" class="input-text option-val-input" style="padding:4px 8px; font-size:0.85rem; flex:1;" value="${escapeHTML(opt)}" data-opt-idx="${optIndex}">
+                        ${routeSelectHtml}
                         <button class="option-remove-btn" data-opt-idx="${optIndex}">&times;</button>
                     </div>
                 `;
@@ -1355,9 +1448,73 @@ function renderQuestionsEditorList() {
             
             optionsHtml = `
                 <div class="options-editor">
-                    <span class="form-label" style="font-size:0.75rem;">Question Choices:</span>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                        <span class="form-label" style="font-size:0.75rem; margin:0;">Question Choices:</span>
+                        ${canBranch ? `
+                        <label style="display:flex; align-items:center; gap:5px; font-size:0.75rem; color:var(--primary-color); font-weight:600; cursor:pointer;">
+                            <input type="checkbox" class="q-branching-toggle" ${branchingOn ? "checked" : ""}> Go to section based on answer
+                        </label>
+                        ` : ""}
+                    </div>
                     ${optionsRows}
                     <button class="add-option-btn">+ Add Choice</button>
+                </div>
+            `;
+        } else if (question.type === "scale") {
+            const sMin = question.scaleMin !== undefined ? question.scaleMin : 1;
+            const sMax = question.scaleMax || 5;
+            const minLbl = question.scaleMinLabel || "";
+            const maxLbl = question.scaleMaxLabel || "";
+            optionsHtml = `
+                <div class="scale-settings-editor" style="margin-top: 10px; margin-bottom: 12px; padding: 14px; background: var(--bg-color-secondary); border-radius: 8px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-color-secondary);">From:</label>
+                            <select class="q-scale-min-select" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);">
+                                <option value="0" ${sMin === 0 ? "selected" : ""}>0</option>
+                                <option value="1" ${sMin === 1 ? "selected" : ""}>1</option>
+                            </select>
+                        </div>
+                        <span style="font-size: 0.85rem; color: var(--text-color-secondary);">to</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <select class="q-scale-max-select" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);">
+                                ${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${sMax === n ? "selected" : ""}>${n}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="text" class="input-text q-scale-min-label" style="padding: 6px 10px; font-size: 0.8rem;" value="${escapeHTML(minLbl)}" placeholder="Label for ${sMin} (optional, e.g. Very Dissatisfied)">
+                        <input type="text" class="input-text q-scale-max-label" style="padding: 6px 10px; font-size: 0.8rem;" value="${escapeHTML(maxLbl)}" placeholder="Label for ${sMax} (optional, e.g. Very Satisfied)">
+                    </div>
+                </div>
+            `;
+        } else if (question.type === "grid") {
+            const rows = question.gridRows && question.gridRows.length ? question.gridRows : ["Row 1", "Row 2"];
+            const cols = question.gridCols && question.gridCols.length ? question.gridCols : ["Col 1", "Col 2", "Col 3"];
+            optionsHtml = `
+                <div class="grid-settings-editor" style="margin-top: 10px; margin-bottom: 12px; padding: 14px; background: var(--bg-color-secondary); border-radius: 8px; border: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div>
+                        <span class="form-label" style="font-size:0.75rem; display:block; margin-bottom:6px;">Rows (Items to rate):</span>
+                        ${rows.map((r, rIdx) => `
+                            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                                <span style="font-size:0.75rem; color:var(--text-color-muted);">${rIdx + 1}.</span>
+                                <input type="text" class="input-text q-grid-row-input" data-row-idx="${rIdx}" style="padding:4px 8px; font-size:0.82rem; flex:1;" value="${escapeHTML(r)}">
+                                <button type="button" class="option-remove-btn q-grid-row-remove" data-row-idx="${rIdx}">&times;</button>
+                            </div>
+                        `).join('')}
+                        <button type="button" class="add-option-btn q-grid-add-row" style="margin-top:4px;">+ Add Row</button>
+                    </div>
+                    <div>
+                        <span class="form-label" style="font-size:0.75rem; display:block; margin-bottom:6px;">Columns (Choices):</span>
+                        ${cols.map((c, cIdx) => `
+                            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                                <span style="font-size:0.75rem; color:var(--text-color-muted);">○</span>
+                                <input type="text" class="input-text q-grid-col-input" data-col-idx="${cIdx}" style="padding:4px 8px; font-size:0.82rem; flex:1;" value="${escapeHTML(c)}">
+                                <button type="button" class="option-remove-btn q-grid-col-remove" data-col-idx="${cIdx}">&times;</button>
+                            </div>
+                        `).join('')}
+                        <button type="button" class="add-option-btn q-grid-add-col" style="margin-top:4px;">+ Add Column</button>
+                    </div>
                 </div>
             `;
         } else if (question.type === "file") {
@@ -1620,11 +1777,19 @@ function renderQuestionsEditorList() {
                         <option value="select" ${question.type === "select" ? "selected" : ""}>Dropdown</option>
                         <option value="date" ${question.type === "date" ? "selected" : ""}>Date</option>
                         <option value="rating" ${question.type === "rating" ? "selected" : ""}>⭐ Rating</option>
+                        <option value="scale" ${question.type === "scale" ? "selected" : ""}>Linear Scale</option>
+                        <option value="grid" ${question.type === "grid" ? "selected" : ""}>Multiple Choice Grid</option>
                         <option value="header" ${question.type === "header" ? "selected" : ""}>Header / Section Title</option>
                         <option value="file" ${question.type === "file" ? "selected" : ""}>File Upload</option>
                     </select>
                 </div>
             </div>
+            
+            ${question.type !== "header" ? `
+            <div class="q-desc-row" style="margin-bottom: 10px; margin-top: -4px;">
+                <input type="text" class="input-text q-desc-input-field" style="padding: 5px 10px; font-size: 0.8rem; color: var(--text-color-secondary);" value="${escapeHTML(question.description || '')}" placeholder="Helper text / description (optional)">
+            </div>
+            ` : ""}
             
             ${["text", "paragraph", "number", "header"].includes(question.type) ? `
             <div class="q-placeholder-row" style="margin-bottom: 12px; margin-top: -4px;">
@@ -1716,6 +1881,12 @@ function renderQuestionsEditorList() {
             activeForm.questions[index].type = newType;
             if (["radio", "checkbox", "select"].includes(newType) && (!activeForm.questions[index].options || activeForm.questions[index].options.length === 0)) {
                 activeForm.questions[index].options = ["Option 1", "Option 2"];
+            } else if (newType === "scale") {
+                if (activeForm.questions[index].scaleMin === undefined) activeForm.questions[index].scaleMin = 1;
+                if (!activeForm.questions[index].scaleMax) activeForm.questions[index].scaleMax = 5;
+            } else if (newType === "grid") {
+                if (!activeForm.questions[index].gridRows || activeForm.questions[index].gridRows.length === 0) activeForm.questions[index].gridRows = ["Row 1", "Row 2"];
+                if (!activeForm.questions[index].gridCols || activeForm.questions[index].gridCols.length === 0) activeForm.questions[index].gridCols = ["Column 1", "Column 2", "Column 3"];
             }
             renderQuestionsEditorList();
             updateLivePreview();
@@ -1775,6 +1946,121 @@ function renderQuestionsEditorList() {
                 updateLivePreview();
             });
         }
+
+        // Helper text / description listener
+        const descInp = card.querySelector(".q-desc-input-field");
+        if (descInp) {
+            descInp.addEventListener("input", (e) => {
+                activeForm.questions[index].description = e.target.value;
+                updateLivePreview();
+            });
+        }
+
+        // Branching listeners
+        const branchingToggle = card.querySelector(".q-branching-toggle");
+        if (branchingToggle) {
+            branchingToggle.addEventListener("change", (e) => {
+                activeForm.questions[index].enableBranching = e.target.checked;
+                if (!activeForm.questions[index].optionRoutes) activeForm.questions[index].optionRoutes = {};
+                renderQuestionsEditorList();
+            });
+        }
+        card.querySelectorAll(".q-option-route-select").forEach(sel => {
+            sel.addEventListener("change", (e) => {
+                const optIdx = parseInt(e.target.dataset.optIdx);
+                const optText = activeForm.questions[index].options[optIdx];
+                if (!activeForm.questions[index].optionRoutes) activeForm.questions[index].optionRoutes = {};
+                activeForm.questions[index].optionRoutes[optText] = e.target.value;
+            });
+        });
+
+        // Linear Scale listeners
+        const scaleMinSel = card.querySelector(".q-scale-min-select");
+        if (scaleMinSel) {
+            scaleMinSel.addEventListener("change", (e) => {
+                activeForm.questions[index].scaleMin = parseInt(e.target.value);
+                renderQuestionsEditorList();
+                updateLivePreview();
+            });
+        }
+        const scaleMaxSel = card.querySelector(".q-scale-max-select");
+        if (scaleMaxSel) {
+            scaleMaxSel.addEventListener("change", (e) => {
+                activeForm.questions[index].scaleMax = parseInt(e.target.value);
+                renderQuestionsEditorList();
+                updateLivePreview();
+            });
+        }
+        const scaleMinLbl = card.querySelector(".q-scale-min-label");
+        if (scaleMinLbl) {
+            scaleMinLbl.addEventListener("input", (e) => {
+                activeForm.questions[index].scaleMinLabel = e.target.value;
+                updateLivePreview();
+            });
+        }
+        const scaleMaxLbl = card.querySelector(".q-scale-max-label");
+        if (scaleMaxLbl) {
+            scaleMaxLbl.addEventListener("input", (e) => {
+                activeForm.questions[index].scaleMaxLabel = e.target.value;
+                updateLivePreview();
+            });
+        }
+
+        // Multiple Choice Grid listeners
+        card.querySelectorAll(".q-grid-row-input").forEach(inp => {
+            inp.addEventListener("input", (e) => {
+                const rIdx = parseInt(e.target.dataset.rowIdx);
+                if (!activeForm.questions[index].gridRows) activeForm.questions[index].gridRows = [];
+                activeForm.questions[index].gridRows[rIdx] = e.target.value;
+                updateLivePreview();
+            });
+        });
+        card.querySelectorAll(".q-grid-col-input").forEach(inp => {
+            inp.addEventListener("input", (e) => {
+                const cIdx = parseInt(e.target.dataset.colIdx);
+                if (!activeForm.questions[index].gridCols) activeForm.questions[index].gridCols = [];
+                activeForm.questions[index].gridCols[cIdx] = e.target.value;
+                updateLivePreview();
+            });
+        });
+        const addGridRowBtn = card.querySelector(".q-grid-add-row");
+        if (addGridRowBtn) {
+            addGridRowBtn.addEventListener("click", () => {
+                if (!activeForm.questions[index].gridRows) activeForm.questions[index].gridRows = ["Row 1", "Row 2"];
+                activeForm.questions[index].gridRows.push(`Row ${activeForm.questions[index].gridRows.length + 1}`);
+                renderQuestionsEditorList();
+                updateLivePreview();
+            });
+        }
+        const addGridColBtn = card.querySelector(".q-grid-add-col");
+        if (addGridColBtn) {
+            addGridColBtn.addEventListener("click", () => {
+                if (!activeForm.questions[index].gridCols) activeForm.questions[index].gridCols = ["Column 1", "Column 2", "Column 3"];
+                activeForm.questions[index].gridCols.push(`Column ${activeForm.questions[index].gridCols.length + 1}`);
+                renderQuestionsEditorList();
+                updateLivePreview();
+            });
+        }
+        card.querySelectorAll(".q-grid-row-remove").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const rIdx = parseInt(e.target.dataset.rowIdx);
+                if (activeForm.questions[index].gridRows && activeForm.questions[index].gridRows.length > 1) {
+                    activeForm.questions[index].gridRows.splice(rIdx, 1);
+                    renderQuestionsEditorList();
+                    updateLivePreview();
+                }
+            });
+        });
+        card.querySelectorAll(".q-grid-col-remove").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const cIdx = parseInt(e.target.dataset.colIdx);
+                if (activeForm.questions[index].gridCols && activeForm.questions[index].gridCols.length > 1) {
+                    activeForm.questions[index].gridCols.splice(cIdx, 1);
+                    renderQuestionsEditorList();
+                    updateLivePreview();
+                }
+            });
+        });
 
         
         const reqToggle = card.querySelector(".q-required-toggle-btn");
@@ -2222,6 +2508,7 @@ function addQuestion(type = "text", label = "New Question") {
         id: generateRandomId(8),
         type: type,
         label: label,
+        description: "",
         required: false,
         placeholder: ["text", "paragraph", "number", "header"].includes(type) ? "Type subtitle or placeholder here" : "",
         options: ["radio", "checkbox", "select"].includes(type) ? ["Option 1", "Option 2"] : [],
@@ -2233,7 +2520,15 @@ function addQuestion(type = "text", label = "New Question") {
         maxFiles: 1,
         maxFileSize: "10MB",
         ratingScale: 5,
-        ratingIcon: "star"
+        ratingIcon: "star",
+        scaleMin: 1,
+        scaleMax: 5,
+        scaleMinLabel: "",
+        scaleMaxLabel: "",
+        gridRows: type === "grid" ? ["Row 1", "Row 2"] : [],
+        gridCols: type === "grid" ? ["Column 1", "Column 2", "Column 3"] : [],
+        enableBranching: false,
+        optionRoutes: {}
     };
     
     activeForm.questions.push(newQuestion);
@@ -2724,6 +3019,52 @@ function updateLivePreview() {
                     </div>
                 `;
                 break;
+            case "scale": {
+                const sMin = q.scaleMin !== undefined ? q.scaleMin : 1;
+                const sMax = q.scaleMax || 5;
+                let scaleItems = "";
+                for (let n = sMin; n <= sMax; n++) {
+                    scaleItems += `
+                        <label style="display:flex; flex-direction:column; align-items:center; gap:5px; font-size:0.78rem; color:var(--text-color-secondary);">
+                            <span>${n}</span>
+                            <input type="radio" disabled class="choice-input">
+                        </label>
+                    `;
+                }
+                inputFieldHtml = `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; overflow-x:auto;">
+                        ${q.scaleMinLabel ? `<span style="font-size:0.72rem; color:var(--text-color-secondary); max-width:90px;">${escapeHTML(q.scaleMinLabel)}</span>` : ""}
+                        <div style="display:flex; align-items:center; gap:12px; flex:1; justify-content:space-evenly;">${scaleItems}</div>
+                        ${q.scaleMaxLabel ? `<span style="font-size:0.72rem; color:var(--text-color-secondary); max-width:90px; text-align:right;">${escapeHTML(q.scaleMaxLabel)}</span>` : ""}
+                    </div>
+                `;
+                break;
+            }
+            case "grid": {
+                const rows = q.gridRows && q.gridRows.length ? q.gridRows : ["Row 1"];
+                const cols = q.gridCols && q.gridCols.length ? q.gridCols : ["Col 1"];
+                inputFieldHtml = `
+                    <div style="overflow-x:auto; margin-top:4px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left; padding:6px;"></th>
+                                    ${cols.map(c => `<th style="text-align:center; padding:6px; color:var(--text-color-secondary); font-weight:600;">${escapeHTML(c)}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows.map(r => `
+                                    <tr style="border-top:1px solid var(--border-color);">
+                                        <td style="padding:8px 6px; color:var(--text-color); font-weight:500;">${escapeHTML(r)}</td>
+                                        ${cols.map(() => `<td style="text-align:center; padding:8px 6px;"><input type="radio" disabled class="choice-input"></td>`).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                break;
+            }
         }
         
         questionsHtml += `
@@ -2732,6 +3073,7 @@ function updateLivePreview() {
                     ${escapeHTML(q.label || "Question")}
                     ${q.required ? '<span class="required-badge">*</span>' : ''}
                 </div>
+                ${q.description ? `<div style="font-size:0.78rem; color:var(--text-color-secondary); margin-top:2px; margin-bottom:6px;">${escapeHTML(q.description)}</div>` : ''}
                 <div>${inputFieldHtml}</div>
             </div>
         `;
@@ -2859,6 +3201,10 @@ function renderResponsesTable() {
             } else if (q.type === "rating") {
                 const sym = getRatingSymbolChar(q.ratingIcon || "star");
                 td.innerHTML = `<span style="font-weight:600; color:var(--text-color);">${answer} / ${q.ratingScale || 5} ${sym}</span>`;
+            } else if (q.type === "scale") {
+                td.innerHTML = `<span style="font-weight:600; color:var(--text-color);">${answer} / ${q.scaleMax || 5}</span>`;
+            } else if (q.type === "grid" && typeof answer === "object" && !Array.isArray(answer)) {
+                td.innerText = Object.entries(answer).map(([k, v]) => `${k}: ${v}`).join(" | ");
             } else if (q.type === "file") {
                 const files = parseFileAnswer(answer, q.label);
                 if (files.length === 0) {
@@ -3711,6 +4057,36 @@ function renderPagesTabs() {
         
         container.appendChild(tab);
     }
+    renderPageTransitionBar();
+}
+
+function renderPageTransitionBar() {
+    const bar = document.getElementById("page-transition-bar");
+    const label = document.getElementById("page-transition-label");
+    const select = document.getElementById("page-transition-select");
+    if (!bar || !label || !select || !activeForm) return;
+
+    if (totalPages <= 1 || activePage >= totalPages) {
+        bar.style.display = "none";
+        return;
+    }
+
+    bar.style.display = "flex";
+    label.innerText = `Page ${activePage}`;
+    const currentVal = (activeForm.pageTransitions && activeForm.pageTransitions[String(activePage)]) || "next";
+
+    let optsHtml = `<option value="next" ${currentVal === "next" ? "selected" : ""}>Continue to next page (Page ${activePage + 1})</option>`;
+    for (let p = 1; p <= totalPages; p++) {
+        if (p !== activePage) {
+            optsHtml += `<option value="${p}" ${currentVal === String(p) ? "selected" : ""}>Go to Page ${p}</option>`;
+        }
+    }
+    optsHtml += `<option value="submit" ${currentVal === "submit" ? "selected" : ""}>Submit form</option>`;
+    select.innerHTML = optsHtml;
+    select.onchange = (e) => {
+        if (!activeForm.pageTransitions) activeForm.pageTransitions = {};
+        activeForm.pageTransitions[String(activePage)] = e.target.value;
+    };
 }
 
 async function deletePage(pageNum) {
@@ -3772,6 +4148,8 @@ function initDragAndDrop() {
                 case "date": label = "Date Selection"; break;
                 case "file": label = "File Upload"; break;
                 case "rating": label = "Rating"; break;
+                case "scale": label = "Linear Scale"; break;
+                case "grid": label = "Multiple Choice Grid"; break;
             }
             addQuestion(type, label);
         });
