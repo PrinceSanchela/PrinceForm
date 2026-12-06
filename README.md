@@ -81,8 +81,16 @@ PrinceForm solves every single one of these problems out of the box:
 - Automatic updates in Google Sheets whenever a new respondent submits.
 
 ### 🛠️ Interactive Drag-and-Drop Form Builder
-- Multi-page form creation with live phone preview bezel.
-- Custom branding (Logo, Banner, Color Themes, Watermarks).
+- Multi-page form creation with live phone preview bezel and **manual drag-to-resize sidebars** (with double-click reset and persistent widths).
+- **Rich Question Types**: Short Text, Paragraph, Number, Multiple Choice, Checkboxes, Dropdown, Date, File Upload, Rating, **Linear Scale** (`0–1` to `2–10` with custom endpoint labels), and **Multiple Choice Grid** (Rows × Columns matrix).
+- **Helper Text / Descriptions**: Optional per-question helper text and section headers.
+- Custom branding (Logo, Banner, Color Themes, Fonts, Watermarks).
+
+### 🔀 Conditional Section Branching & Progress Bar
+- **Go to Section Based on Answer**: Route Multiple Choice or Dropdown answers dynamically to specific pages or immediate submission.
+- **After-Page Transitions**: Configure default next-page routing at the end of any section.
+- **History-Aware Back Navigation & Skipped-Section Validation**: Back button returns to the exact previous section visited, and required fields on skipped branches never block submission.
+- **Multi-Page Progress Bar**: Toggleable live section progress bar (`Section X of Y` + percentage) in the responder view.
 
 ### 🔒 Enterprise-Grade Security
 - SHA-256 OTP hashing for authentication & password recovery.
@@ -169,9 +177,9 @@ PrinceForm solves every single one of these problems out of the box:
 
 ### 1. Build a Form
 1. Log in to your dashboard at `/login`.
-2. Click **"Create New Form"** to launch the drag-and-drop workspace.
-3. Add fields (Text, Phone, Roll Number, Email, Dropdowns).
-4. Select a **1-Click Validation Preset** from the field options.
+2. Click **"Create New Form"** to launch the drag-and-drop workspace (drag the sidebar edges to resize the Elements or Live Preview panels).
+3. Add fields (Text, Paragraph, Multiple Choice, Checkboxes, Dropdown, Linear Scale, Multiple Choice Grid, Rating, File Upload).
+4. Configure **1-Click Validation Presets**, **Conditional Section Branching** (per-option or after-page routing), and **Show Progress Bar** in Form Settings.
 
 ### 2. Share Responder Link
 1. Click **"Publish & Share"**.
