@@ -404,19 +404,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     background: rgba(0,0,0,0.02);
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px dashed var(--border-color);
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .pages-tabs {
     display: flex;
     gap: 8px;
     overflow-x: auto;
     padding-bottom: 4px;
-    flex-grow: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    scrollbar-width: thin;
+}
+.pages-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+.pages-tabs::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.25);
+    border-radius: 999px;
+}
+#btn-add-page {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .page-tab-btn {
     background: none;
@@ -2258,28 +2274,34 @@
 
     .builder-layout {
         display: grid !important;
-        grid-template-columns: var(--left-panel-width, 260px) 1.25fr var(--right-panel-width, 380px) !important;
-        gap: 20px !important;
+        grid-template-columns: var(--left-panel-width, 250px) minmax(0, 1fr) var(--right-panel-width, 360px) !important;
+        gap: 16px !important;
         height: auto !important;
         overflow: visible !important;
         margin-top: 0px !important;
         transition: grid-template-columns 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
         position: relative !important; /* Context for absolute collapse buttons */
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     /* Collapsing columns states */
     .builder-layout.left-collapsed {
         --left-panel-width: 0px;
+        grid-template-columns: 0px minmax(0, 1fr) var(--right-panel-width, 360px) !important;
     }
     .builder-layout.right-collapsed {
         --right-panel-width: 0px;
+        grid-template-columns: var(--left-panel-width, 250px) minmax(0, 1fr) 0px !important;
     }
     .builder-layout.left-collapsed.right-collapsed {
-        grid-template-columns: 0px 1fr 0px !important;
+        grid-template-columns: 0px minmax(0, 1fr) 0px !important;
     }
 
     /* Columns expand naturally and do not show scrollbars */
     .editor-panel {
+        min-width: 0 !important;
         height: auto !important;
         max-height: none !important;
         overflow-y: visible !important;
@@ -2295,6 +2317,7 @@
     }
 
     .toolbox-sidebar, .preview-panel {
+        min-width: 0 !important;
         position: sticky !important;
         top: 24px !important;
         height: auto !important;
@@ -2735,6 +2758,7 @@ body.builder-mode-active .app-header-search {
     }
     .question-edit-card {
         padding: 10px !important;
+    }
 }
 
 /* Toggle Switch Styling */
@@ -2775,6 +2799,104 @@ body.builder-mode-active .app-header-search {
 .q-toggle-switch input:checked + .q-toggle-slider:before {
     transform: translateX(18px);
 }
+
+/* Responsive fixes for preview bezel, grid editor, and branching bar */
+#preview-wrapper {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#page-transition-bar {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .grid-settings-editor {
+        grid-template-columns: 1fr !important;
+    }
+    .scale-settings-editor > div:last-child {
+        grid-template-columns: 1fr !important;
+    }
+    #page-transition-select {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .option-edit-row {
+        flex-wrap: wrap;
+    }
+    .q-option-route-select {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* Draggable Sidebar Resize Handles */
+@media (min-width: 1024px) and (max-width: 1380px) {
+    .builder-layout {
+        --left-panel-width: 220px;
+        --right-panel-width: 315px;
+        gap: 14px !important;
+    }
+}
+
+.sidebar-resizer {
+    position: absolute;
+    top: 64px;
+    bottom: 20px;
+    width: 14px;
+    cursor: col-resize;
+    z-index: 115;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+    touch-action: none;
+    user-select: none;
+}
+
+.sidebar-resizer::after {
+    content: "";
+    width: 5px;
+    height: 46px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.55);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+    transition: background 0.15s ease, height 0.15s ease, width 0.15s ease;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer.active::after {
+    background: var(--primary-color, #6366f1);
+    height: 68px;
+    width: 5px;
+}
+
+.left-resizer {
+    right: -7px;
+}
+
+.right-resizer {
+    left: -7px;
+}
+
+.builder-layout.resizing,
+.builder-layout.resizing .toolbox-sidebar,
+.builder-layout.resizing .editor-panel,
+.builder-layout.resizing .preview-panel {
+    transition: none !important;
+}
+
+.builder-layout.left-collapsed .left-resizer,
+.builder-layout.right-collapsed .right-resizer {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .sidebar-resizer {
+        display: none !important;
+    }
+}
+
 
 
 
