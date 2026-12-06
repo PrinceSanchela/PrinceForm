@@ -30,8 +30,9 @@ class ValidationRuleModel(BaseModel):
 
 class QuestionModel(BaseModel):
     id: str = Field(default_factory=lambda: uuid.uuid4().hex[:8])
-    type: str  # text, paragraph, number, radio, checkbox, select, date, header, file, rating
+    type: str  # text, paragraph, number, radio, checkbox, select, date, header, file, rating, scale, grid
     label: str
+    description: Optional[str] = ""
     required: bool = False
     placeholder: Optional[str] = ""
     options: List[str] = []  # For radio, checkbox, select dropdown
@@ -50,6 +51,17 @@ class QuestionModel(BaseModel):
     # Rating Field
     ratingScale: int = 5
     ratingIcon: str = "star"
+    # Linear Scale Field
+    scaleMin: int = 1
+    scaleMax: int = 5
+    scaleMinLabel: Optional[str] = ""
+    scaleMaxLabel: Optional[str] = ""
+    # Multiple Choice Grid Field
+    gridRows: List[str] = []
+    gridCols: List[str] = []
+    # Conditional Section Branching
+    enableBranching: bool = False
+    optionRoutes: Dict[str, str] = Field(default_factory=dict)
 
 
 class UserModel(BaseModel):
@@ -75,7 +87,7 @@ class FormModel(BaseModel):
     model_config = ConfigDict(extra="allow")
     
     id: str = Field(default_factory=generate_short_id)
-    userId: str
+    userId: Optional[str] = ""
     title: str = "Untitled Form"
     description: str = ""
     branding: BrandingConfig = Field(default_factory=BrandingConfig)
@@ -99,6 +111,8 @@ class FormModel(BaseModel):
     sendResponseCopy: str = "off"
     allowResponseEditing: bool = False
     limitToOneResponse: bool = False
+    showProgressBar: bool = True
+    pageTransitions: Dict[str, str] = Field(default_factory=dict)
     settings: Dict[str, Any] = Field(default_factory=dict)
     # Smart Scheduling & Response Limit Controls
     scheduleActiveFrom: Optional[datetime] = None

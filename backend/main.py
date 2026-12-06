@@ -2245,6 +2245,8 @@ async def export_csv(form_id: str, secret: str):
                         
                     clean_file_names.append(f"📁 {fname} (Cloud Vault)")
                 row.append("; ".join(clean_file_names))
+            elif isinstance(ans, dict):
+                row.append("; ".join(f"{k}: {v}" for k, v in ans.items()))
             elif isinstance(ans, list):
                 row.append("; ".join(map(str, ans)))
             else:
