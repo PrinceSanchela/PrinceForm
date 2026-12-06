@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 let currentResponderPage = 1;
 let totalResponderPages = 1;
+let pageHistory = [];
 
 // =========================================================================
 // Custom High-Tech Notification Toast & Confirmation Dialog Engine (UI/UX)
@@ -593,6 +594,17 @@ function renderEditResponseBannerAndFillAnswers(formId) {
                                 b.style.filter = "none";
                             }
                         });
+                    } else if (qType === "scale") {
+                        const sRadio = card.querySelector(`input.scale-radio-input[value="${CSS.escape(String(val))}"]`);
+                        if (sRadio) sRadio.checked = true;
+                    } else if (qType === "grid" && val && typeof val === "object") {
+                        card.querySelectorAll(".mc-grid-row").forEach(rowEl => {
+                            const rLabel = rowEl.dataset.rowLabel;
+                            if (val[rLabel]) {
+                                const gRadio = rowEl.querySelector(`input.grid-radio-input[value="${CSS.escape(val[rLabel])}"]`);
+                                if (gRadio) gRadio.checked = true;
+                            }
+                        });
                     }
                 }
             });
@@ -835,6 +847,30 @@ async function validateCard(card) {
             const rInpVal = card.querySelector(".rating-value-input");
             answerVal = (rInpVal && rInpVal.value) ? Number(rInpVal.value) : null;
             break;
+        case "scale":
+            const selectedScale = card.querySelector("input.scale-radio-input:checked");
+            answerVal = selectedScale ? Number(selectedScale.value) : null;
+            break;
+        case "grid": {
+            const gridRows = card.querySelectorAll(".mc-grid-row");
+            const gridObj = {};
+            let allRowsAnswered = true;
+            gridRows.forEach(rowEl => {
+                const rLabel = rowEl.dataset.rowLabel;
+                const checkedCell = rowEl.querySelector("input.grid-radio-input:checked");
+                if (checkedCell) {
+                    gridObj[rLabel] = checkedCell.value;
+                } else {
+                    allRowsAnswered = false;
+                }
+            });
+            if (qRequired && !allRowsAnswered) {
+                answerVal = null;
+            } else {
+                answerVal = Object.keys(gridObj).length > 0 ? gridObj : null;
+            }
+            break;
+        }
     }
     
     let failedRuleText = null;
@@ -944,18 +980,23 @@ function setupCardFocusEffects() {
     });
 }
 
-async function handleFormSubmission(e) {
+async function handleFormSubmission(e, forceSubmit = false) {
     if (e) e.preventDefault();
     
     // Multi-page navigation check: if pressing enter inside form and not on last page, go next
-    if (totalResponderPages > 1 && currentResponderPage < totalResponderPages) {
+    if (!forceSubmit && totalResponderPages > 1 && currentResponderPage < totalResponderPages) {
         const nextBtn = document.querySelector(".form-next-btn");
         if (nextBtn) nextBtn.click();
         return;
     }
     
     const formId = document.getElementById("form-id-hidden").value;
-    const cards = document.querySelectorAll(".question-card");
+    const visitedPages = new Set([...pageHistory, currentResponderPage]);
+    const cards = Array.from(document.querySelectorAll(".question-card")).filter(card => {
+        if (totalResponderPages <= 1) return true;
+        const cPage = parseInt(card.dataset.qPage) || 1;
+        return visitedPages.has(cPage);
+    });
     const answers = {};
     let hasValidationError = false;
     
@@ -1014,6 +1055,20 @@ async function handleFormSubmission(e) {
                     const rVal = card.querySelector(".rating-value-input");
                     answerVal = rVal && rVal.value ? Number(rVal.value) : null;
                     break;
+                case "scale":
+                    const sRadio = card.querySelector("input.scale-radio-input:checked");
+                    answerVal = sRadio ? Number(sRadio.value) : null;
+                    break;
+                case "grid": {
+                    const gObj = {};
+                    card.querySelectorAll(".mc-grid-row").forEach(rowEl => {
+                        const rLabel = rowEl.dataset.rowLabel;
+                        const checkedCell = rowEl.querySelector("input.grid-radio-input:checked");
+                        if (checkedCell) gObj[rLabel] = checkedCell.value;
+                    });
+                    answerVal = Object.keys(gObj).length > 0 ? gObj : null;
+                    break;
+                }
             }
             
             if (answerVal !== null) {
@@ -1769,6 +1824,44 @@ function setupResponderPagination() {
     footer.appendChild(indicator);
     footer.appendChild(nextBtn);
     
+    const progressContainer = document.getElementById("form-progress-container");
+    const progressLabel = document.getElementById("form-progress-label");
+    const progressPct = document.getElementById("form-progress-pct");
+    const progressFill = document.getElementById("form-progress-fill");
+
+    const getNextDestination = () => {
+        const currentCards = Array.from(document.querySelectorAll(".question-card")).filter(card => {
+            return (parseInt(card.dataset.qPage) || 1) === currentResponderPage;
+        });
+        for (const card of currentCards) {
+            if (card.dataset.qBranching === "true") {
+                let selectedVal = null;
+                if (card.dataset.qType === "radio") {
+                    const r = card.querySelector("input[type='radio']:checked");
+                    selectedVal = r ? r.value : null;
+                } else if (card.dataset.qType === "select") {
+                    const s = card.querySelector("select");
+                    selectedVal = s ? s.value : null;
+                }
+                if (selectedVal) {
+                    try {
+                        const routes = JSON.parse(card.dataset.qOptionRoutes || "{}");
+                        const route = routes[selectedVal];
+                        if (route && route !== "next") {
+                            return route;
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+        const transitions = window.PRINCE_FORM_PAGE_TRANSITIONS || {};
+        const pageRoute = transitions[String(currentResponderPage)];
+        if (pageRoute && pageRoute !== "next") {
+            return pageRoute;
+        }
+        return currentResponderPage < totalResponderPages ? String(currentResponderPage + 1) : "submit";
+    };
+
     const updatePaginationView = () => {
         const cards = document.querySelectorAll(".question-card");
         cards.forEach(card => {
@@ -1781,27 +1874,40 @@ function setupResponderPagination() {
         });
         
         // Show/hide back button
-        if (currentResponderPage === 1) {
+        if (pageHistory.length === 0 && currentResponderPage === 1) {
             backBtn.style.display = "none";
         } else {
             backBtn.style.display = "block";
         }
         
         // Next/Submit label
-        if (currentResponderPage === totalResponderPages) {
+        const dest = getNextDestination();
+        if (dest === "submit" || currentResponderPage === totalResponderPages) {
             nextBtn.innerText = "Submit";
         } else {
             nextBtn.innerText = "Next";
         }
         
         indicator.innerText = `Page ${currentResponderPage} of ${totalResponderPages}`;
+
+        // Update progress bar
+        if (progressContainer && window.PRINCE_FORM_SHOW_PROGRESS !== false && totalResponderPages > 1) {
+            progressContainer.style.display = "block";
+            const pct = Math.round((currentResponderPage / totalResponderPages) * 100);
+            if (progressLabel) progressLabel.innerText = `Section ${currentResponderPage} of ${totalResponderPages}`;
+            if (progressPct) progressPct.innerText = `${pct}%`;
+            if (progressFill) progressFill.style.width = `${pct}%`;
+        }
         
         // Scroll to form header top
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
     
     backBtn.addEventListener("click", () => {
-        if (currentResponderPage > 1) {
+        if (pageHistory.length > 0) {
+            currentResponderPage = pageHistory.pop();
+            updatePaginationView();
+        } else if (currentResponderPage > 1) {
             currentResponderPage--;
             updatePaginationView();
         }
@@ -1828,12 +1934,18 @@ function setupResponderPagination() {
             return;
         }
         
-        if (currentResponderPage < totalResponderPages) {
-            currentResponderPage++;
-            updatePaginationView();
+        const dest = getNextDestination();
+        if (dest === "submit") {
+            handleFormSubmission(null, true);
         } else {
-            // Trigger actual submission logic
-            handleFormSubmission();
+            const targetPage = parseInt(dest);
+            if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalResponderPages) {
+                pageHistory.push(currentResponderPage);
+                currentResponderPage = targetPage;
+                updatePaginationView();
+            } else {
+                handleFormSubmission(null, true);
+            }
         }
     });
     
