@@ -85,6 +85,17 @@
                 {% endif %}
             </div>
 
+            <!-- Multi-page Progress Bar -->
+            <div id="form-progress-container" class="form-card-base card-style-{{ form.branding.cardStyle }} animate-fade-in" style="display:none; padding: 12px 20px; margin-bottom: 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.8rem; font-weight:600; color:var(--text-color-secondary);">
+                    <span id="form-progress-label">Section 1</span>
+                    <span id="form-progress-pct">0%</span>
+                </div>
+                <div style="width:100%; height:8px; background:rgba(0,0,0,0.08); border-radius:999px; overflow:hidden;">
+                    <div id="form-progress-fill" style="height:100%; width:0%; background:var(--theme-color); border-radius:999px; transition:width 0.35s cubic-bezier(0.16, 1, 0.3, 1);"></div>
+                </div>
+            </div>
+
             {% if form.collectEmailAddresses and form.collectEmailAddresses == "verified" %}
             <div id="verified-account-container" class="form-card-base card-style-{{ form.branding.cardStyle }} animate-fade-in" style="margin-bottom: 20px; padding: 18px 22px;">
                 <div style="display: flex; align-items: center; justify-content: center; padding: 16px;">
@@ -132,7 +143,11 @@
                  data-q-max-files="{{ q.maxFiles or 1 }}"
                  data-q-max-size="{{ q.maxFileSize or '10MB' }}"
                  data-q-rating-scale="{{ q.ratingScale or 5 }}"
-                 data-q-rating-icon="{{ q.ratingIcon or 'star' }}">
+                 data-q-rating-icon="{{ q.ratingIcon or 'star' }}"
+                 data-q-scale-min="{{ q.scaleMin if q.scaleMin is defined else 1 }}"
+                 data-q-scale-max="{{ q.scaleMax or 5 }}"
+                 data-q-branching="{{ 'true' if q.enableBranching else 'false' }}"
+                 data-q-option-routes="{{ (q.optionRoutes or {}) | tojson | escape }}">
                 
                 <div class="question-label">
                     {{ q.label }}
@@ -140,6 +155,9 @@
                     <span class="required-badge" title="Required Question">*</span>
                     {% endif %}
                 </div>
+                {% if q.description %}
+                <div class="question-description" style="font-size: 0.85rem; color: var(--text-color-secondary); margin-top: 4px; margin-bottom: 4px;">{{ q.description }}</div>
+                {% endif %}
                 
                 <div style="margin-top:8px; width: 100%;">
                     
@@ -230,6 +248,53 @@
                             {% endfor %}
                         </div>
                     </div>
+
+                    {% elif q.type == "scale" %}
+                    {% set s_min = q.scaleMin if q.scaleMin is defined else 1 %}
+                    {% set s_max = q.scaleMax or 5 %}
+                    <div class="linear-scale-container" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; overflow-x: auto;">
+                        {% if q.scaleMinLabel %}
+                        <span class="scale-end-label" style="font-size: 0.82rem; color: var(--text-color-secondary); max-width: 130px; line-height: 1.3;">{{ q.scaleMinLabel }}</span>
+                        {% endif %}
+                        <div class="scale-options-row" style="display: flex; align-items: center; gap: 10px; flex: 1; justify-content: space-evenly; min-width: 200px;">
+                            {% for num in range(s_min, s_max + 1) %}
+                            <label class="scale-option-item" style="display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 6px 8px; border-radius: 8px; transition: background 0.15s;">
+                                <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-color);">{{ num }}</span>
+                                <input type="radio" name="q_{{ q.id }}" value="{{ num }}" class="choice-input scale-radio-input">
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {% if q.scaleMaxLabel %}
+                        <span class="scale-end-label" style="font-size: 0.82rem; color: var(--text-color-secondary); max-width: 130px; text-align: right; line-height: 1.3;">{{ q.scaleMaxLabel }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% elif q.type == "grid" %}
+                    <div class="mc-grid-scroll-wrap" style="overflow-x: auto; margin-top: 6px; border-radius: 8px;">
+                        <table class="mc-grid-table" style="width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 480px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left; padding: 10px 12px; min-width: 180px;"></th>
+                                    {% for col in (q.gridCols or []) %}
+                                    <th style="text-align: center; padding: 10px 8px; color: var(--text-color-secondary); font-weight: 600; font-size: 0.82rem;">{{ col }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row_label in (q.gridRows or []) %}
+                                {% set row_idx = loop.index0 %}
+                                <tr class="mc-grid-row" data-row-label="{{ row_label }}" style="border-top: 1px solid var(--border-color); background: {{ 'rgba(0,0,0,0.015)' if loop.index is odd else 'transparent' }};">
+                                    <td style="padding: 12px; color: var(--text-color); font-weight: 500; line-height: 1.35;">{{ row_label }}</td>
+                                    {% for col in (q.gridCols or []) %}
+                                    <td style="text-align: center; padding: 12px 8px;">
+                                        <input type="radio" name="q_{{ q.id }}_row_{{ row_idx }}" value="{{ col }}" class="choice-input grid-radio-input" aria-label="{{ row_label }} - {{ col }}">
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                     {% endif %}
                     
                 </div>
@@ -315,6 +380,10 @@
         
     </div>
 
+    <script>
+        window.PRINCE_FORM_PAGE_TRANSITIONS = {{ (form.pageTransitions or {}) | tojson | safe }};
+        window.PRINCE_FORM_SHOW_PROGRESS = {{ 'true' if form.showProgressBar is not defined or form.showProgressBar else 'false' }};
+    </script>
     <!-- Main form script — deferred so it never blocks page render -->
     <script src="/static/js/form.js?v={{ app_version }}" defer></script>
 </body>

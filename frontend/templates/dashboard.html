@@ -342,7 +342,7 @@
         <!-- VIEW 1: MY FORMS LIST -->
         <!-- ================================================================= -->
         <main id="forms-tab" class="tab-content active">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap;">
                 <h2 class="gradient-text" style="font-family:'Outfit'; font-size:1.6rem; font-weight:800;">Your Personal Forms</h2>
                 <button id="btn-new-form" class="btn btn-primary">+ Create New Form</button>
             </div>
@@ -383,6 +383,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                         </svg>
                     </button>
+                    <div id="left-sidebar-resizer" class="sidebar-resizer left-resizer" title="Drag to resize Elements panel (double-click to reset)"></div>
                     
                     <div class="sidebar-inner-content">
                         <div class="toolbox-section">
@@ -513,6 +514,33 @@
                                     </div>
                                     <span class="item-name">Rating</span>
                                 </div>
+
+                                <!-- Linear Scale -->
+                                <div class="toolbox-item" draggable="true" data-type="scale">
+                                    <div class="toolbox-item-preview">
+                                        <div class="preview-mock-rating-group">
+                                            <div class="preview-mock-label">Linear Scale (1–5)</div>
+                                            <div style="display:flex; align-items:center; gap:5px; margin-top:4px; font-size:9px; color:#64748b;">
+                                                <span>1</span><span>○</span><span>○</span><span>●</span><span>○</span><span>5</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="item-name">Linear Scale</span>
+                                </div>
+
+                                <!-- Multiple Choice Grid -->
+                                <div class="toolbox-item" draggable="true" data-type="grid">
+                                    <div class="toolbox-item-preview">
+                                        <div class="preview-mock-rating-group">
+                                            <div class="preview-mock-label">Choice Grid</div>
+                                            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin-top:4px; font-size:8px; color:#64748b; text-align:center;">
+                                                <span></span><span>○</span><span>●</span><span>○</span>
+                                                <span></span><span>●</span><span>○</span><span>○</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="item-name">Choice Grid</span>
+                                </div>
                             </div>
 
                         </div>
@@ -559,6 +587,12 @@
                                 <!-- Populated dynamically -->
                             </div>
                             <button type="button" id="btn-add-page" class="btn btn-secondary" style="font-size: 0.8rem; padding: 4px 10px; margin: 0; min-height: unset; height: auto;">+ Add Page</button>
+                        </div>
+                        <div id="page-transition-bar" style="display:none; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; margin-bottom:14px; background:var(--bg-color-secondary); border:1px solid var(--border-color); border-radius:8px; font-size:0.8rem;">
+                            <span style="font-weight:600; color:var(--text-color-secondary);">After <span id="page-transition-label">Page 1</span>:</span>
+                            <select id="page-transition-select" class="input-text" style="width:auto; min-width:200px; padding:4px 8px; font-size:0.8rem;">
+                                <option value="next">Continue to next page</option>
+                            </select>
                         </div>
                         
                         <!-- Basic details -->
@@ -665,6 +699,11 @@
                             <div class="form-group" style="flex-direction:row; align-items:center; justify-content:space-between; padding:4px 0;">
                                 <label class="form-label" style="cursor:pointer;" for="form-accepting-input">Accepting Responses</label>
                                 <input type="checkbox" id="form-accepting-input" checked style="width:20px; height:20px; cursor:pointer;">
+                            </div>
+
+                            <div class="form-group" style="flex-direction:row; align-items:center; justify-content:space-between; padding:4px 0;">
+                                <label class="form-label" style="cursor:pointer;" for="form-progress-bar-input">Show Progress Bar (Multi-Page)</label>
+                                <input type="checkbox" id="form-progress-bar-input" checked style="width:20px; height:20px; cursor:pointer;">
                             </div>
 
                             <div class="form-group">
@@ -817,6 +856,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
                     </button>
+                    <div id="right-sidebar-resizer" class="sidebar-resizer right-resizer" title="Drag to resize Live Preview panel (double-click to reset)"></div>
                     
                     <div class="sidebar-inner-content">
                         <div class="preview-header">
